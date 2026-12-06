@@ -1,13 +1,18 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api } from '../api';
 import type { Announcement, Promotion } from '../types';
 import { Button, EmptyState, Field, Modal, Spinner, TextArea, TextInput, PageHeader } from '../components/ui';
-import { Plus, RefreshCw, Megaphone, Tag, Trash2, Pencil } from 'lucide-react';
+import {
+  Plus, RefreshCw, Megaphone, Tag, Trash2, Pencil, Search, X, Image as ImageIcon, Images, Percent, Heart,
+  LayoutGrid, ShoppingBag, FileText, ArrowRight,
+} from 'lucide-react';
 import { UploadImageButton } from '../components/ImageUpload';
 import { adminImageUrl } from '../lib/imageUrl';
 import { DEFAULT_SITE_CONTENT, SITE_CONTENT_KEYS } from '../../../src/data/siteContent';
+import { PERM } from '../lib/permissions';
+import { useCan } from '../lib/permission-context';
 
-/* Announcements manager � real DB-backed CRUD. */
+/* Announcements manager — real DB-backed CRUD. */
 interface AF { id: string | null; text: string; textBn: string; link: string; bgColor: string; isActive: boolean }
 const blankA = (): AF => ({ id: null, text: '', textBn: '', link: '', bgColor: '#D8232A', isActive: true });
 
@@ -63,11 +68,20 @@ function AnnouncementManager() {
             <Field label="Text (English)"><TextInput value={form.text} onChange={(e) => setForm({ ...form, text: e.target.value })} /></Field>
             <Field label="Text (Bangla)"><TextInput value={form.textBn} onChange={(e) => setForm({ ...form, textBn: e.target.value })} /></Field>
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Background color"><TextInput value={form.bgColor} onChange={(e) => setForm({ ...form, bgColor: e.target.value })} /></Field>
+              <Field label="Background color">
+                <div className="flex items-center gap-2">
+                  <input type="color" value={/^#[0-9a-f]{6}$/i.test(form.bgColor) ? form.bgColor : '#D8232A'} onChange={(e) => setForm({ ...form, bgColor: e.target.value })} className="w-10 h-9 rounded-lg border border-neutral-200 cursor-pointer bg-white p-0.5" />
+                  <TextInput value={form.bgColor} onChange={(e) => setForm({ ...form, bgColor: e.target.value })} />
+                </div>
+              </Field>
               <Field label="Link"><TextInput value={form.link} onChange={(e) => setForm({ ...form, link: e.target.value })} /></Field>
             </div>
+            <div>
+              <span className="block text-[11px] font-bold uppercase tracking-wide text-neutral-500 mb-1">Preview</span>
+              <div className="rounded-lg px-3 py-2 text-center text-xs font-bold text-white" style={{ background: form.bgColor }}>{form.text || 'Your announcement text'}</div>
+            </div>
             <label className="flex items-center gap-2 text-xs font-bold cursor-pointer"><input type="checkbox" checked={form.isActive} onChange={(e) => setForm({ ...form, isActive: e.target.checked })} className="accent-[#D8232A]" /> Active</label>
-            <div className="flex justify-end gap-2"><Button variant="ghost" onClick={() => setForm(null)}>Cancel</Button><Button disabled={saving || !form.text.trim()} onClick={save}>{saving ? 'Saving�' : 'Save'}</Button></div>
+            <div className="flex justify-end gap-2"><Button variant="ghost" onClick={() => setForm(null)}>Cancel</Button><Button disabled={saving || !form.text.trim()} onClick={save}>{saving ? 'Saving…' : 'Save'}</Button></div>
           </div>
         )}
       </Modal>
@@ -119,7 +133,11 @@ function PromoManager() {
         <div className="space-y-2">
           {rows.map((p) => (
             <div key={p.id} className="flex items-center gap-3 p-3 bg-neutral-50 rounded-xl border border-neutral-100">
-              <span className="w-14 h-14 rounded-xl bg-[#D8232A]/10 text-[#D8232A] flex items-center justify-center font-black text-sm shrink-0">#{p.sortOrder}</span>
+              {p.image ? (
+                <img src={adminImageUrl(p.image)} alt="" className="w-14 h-14 rounded-xl object-cover bg-neutral-100 shrink-0" />
+              ) : (
+                <span title="No image — this row is skipped on the storefront" className="w-14 h-14 rounded-xl bg-[#D8232A]/10 text-[#D8232A] flex items-center justify-center font-black text-sm shrink-0">#{p.sortOrder}</span>
+              )}
               <div className="flex-1 min-w-0">
                 <p className="text-xs font-bold text-neutral-900 truncate">{p.title}</p>
                 <p className="text-[10px] text-neutral-400 truncate">{p.subtitle || 'No subtitle'}</p>
@@ -155,7 +173,7 @@ function PromoManager() {
               <Field label="Sort order"><TextInput type="number" value={String(form.sortOrder)} onChange={(e) => setForm({ ...form, sortOrder: Number(e.target.value) || 0 })} /></Field>
               <label className="flex items-center gap-2 text-xs font-bold cursor-pointer justify-center pt-7"><input type="checkbox" checked={form.isActive} onChange={(e) => setForm({ ...form, isActive: e.target.checked })} className="accent-[#D8232A]" /> Active</label>
             </div>
-            <div className="flex justify-end gap-2"><Button variant="ghost" onClick={() => setForm(null)}>Cancel</Button><Button disabled={saving || !form.title.trim()} onClick={save}>{saving ? 'Saving�' : 'Save'}</Button></div>
+            <div className="flex justify-end gap-2"><Button variant="ghost" onClick={() => setForm(null)}>Cancel</Button><Button disabled={saving || !form.title.trim()} onClick={save}>{saving ? 'Saving…' : 'Save'}</Button></div>
           </div>
         )}
       </Modal>
@@ -163,7 +181,7 @@ function PromoManager() {
   );
 }
 
-/* Homepage copy manager � edits the `content.*` store settings that the
+/* Homepage copy manager — edits the `content.*` store settings that the
  * storefront home page reads (defaults live in src/data/siteContent.ts). Every
  * row is an English/Bangla pair: the Bangla field is the same key with `.bn`
  * appended, derived here exactly like the storefront derives it. */
@@ -176,7 +194,7 @@ interface ContentField {
 }
 interface ContentGroup { title: string; hint?: string; fields: ContentField[] }
 
-/** The bundled default for each setting key � shown as a placeholder so the
+/** The bundled default for each setting key — shown as a placeholder so the
  *  editor always reveals what the storefront is currently rendering. */
 const CONTENT_DEFAULTS: Record<string, string> = (() => {
   const out: Record<string, string> = {};
@@ -198,7 +216,7 @@ const HOMEPAGE_GROUPS: ContentGroup[] = [
       { key: 'content.featured.eyebrow', label: 'Eyebrow' },
       { key: 'content.featured.title', label: 'Title' },
       { key: 'content.featured.subtitle', label: 'Subtitle', long: true },
-      { key: 'content.featured.action', label: '�View all� link label' },
+      { key: 'content.featured.action', label: '“View all” link label' },
     ],
   },
   {
@@ -207,7 +225,7 @@ const HOMEPAGE_GROUPS: ContentGroup[] = [
       { key: 'content.newArrivals.eyebrow', label: 'Eyebrow' },
       { key: 'content.newArrivals.title', label: 'Title' },
       { key: 'content.newArrivals.subtitle', label: 'Subtitle', long: true },
-      { key: 'content.newArrivals.action', label: '�View all� link label' },
+      { key: 'content.newArrivals.action', label: '“View all” link label' },
     ],
   },
   {
@@ -216,7 +234,7 @@ const HOMEPAGE_GROUPS: ContentGroup[] = [
       { key: 'content.bestSellers.eyebrow', label: 'Eyebrow' },
       { key: 'content.bestSellers.title', label: 'Title' },
       { key: 'content.bestSellers.subtitle', label: 'Subtitle', long: true },
-      { key: 'content.bestSellers.action', label: '�View all� link label' },
+      { key: 'content.bestSellers.action', label: '“View all” link label' },
     ],
   },
   {
@@ -263,10 +281,10 @@ const HOMEPAGE_GROUPS: ContentGroup[] = [
       { key: 'content.header.saleChip', label: 'Sale chip (navbar)' },
       { key: 'content.header.saleChipShort', label: 'Sale chip (mobile menu)' },
       { key: 'content.header.allDepartments', label: '“All Products” label (nav + footer)' },
-      { key: 'content.header.divisions', label: '�Divisions� menu label' },
-      { key: 'content.header.otherDivisions', label: '�Other Divisions� heading (mega menu)' },
+      { key: 'content.header.divisions', label: '“Divisions” menu label' },
+      { key: 'content.header.otherDivisions', label: '“Other Divisions” heading (mega menu)' },
       { key: 'content.header.categoriesSuffix', label: 'Categories heading suffix' },
-      { key: 'content.header.shopPrefix', label: '�Shop �� link prefix' },
+      { key: 'content.header.shopPrefix', label: '“Shop …” link prefix' },
       { key: 'content.header.trendingLabel', label: 'Trending searches heading' },
       { key: 'content.header.mobileShopBy', label: 'Mobile menu division heading' },
       { key: 'content.header.quickTrack', label: 'Top-bar link: track order' },
@@ -278,7 +296,7 @@ const HOMEPAGE_GROUPS: ContentGroup[] = [
   /* Promo gallery heading — the homepage section right above the footer. */
   {
     title: 'Promo gallery heading',
-    hint: 'The words above the closing homepage image gallery. The images themselves come from the Promotions tab — upload a banner image there and it appears in the grid.',
+    hint: 'The words above the closing homepage image gallery. The images themselves come from Gallery Images in the sidebar.',
     fields: [
       { key: 'content.promoBar.tagline', label: 'Eyebrow (pill above the heading)' },
       { key: 'content.promoBar.title', label: 'Heading' },
@@ -478,11 +496,11 @@ const SHOP_UI_GROUPS: ContentGroup[] = [
 ];
 
 
-/* Footer copy (Admin ? Storefront ? Footer tab). */
+/* Footer copy (Admin → Storefront → Footer tab). */
 const FOOTER_GROUPS: ContentGroup[] = [
   {
     title: 'Brand & newsletter',
-    hint: 'Leave a field empty to keep the built-in default. Payment badges come from Admin ? Settings ? Delivery & Payment.',
+    hint: 'Leave a field empty to keep the built-in default. Payment badges come from Admin → Settings → Delivery & Payment.',
     fields: [
       { key: 'content.footer.brand', label: 'About paragraph', long: true },
       { key: 'content.footer.newsletterTitle', label: 'Newsletter heading' },
@@ -520,6 +538,9 @@ function ContentManager({
   hint: string;
 }) {
   const [values, setValues] = useState<Record<string, string>>({});
+  /** Last values loaded from / saved to the server — used to spot unsaved edits. */
+  const [saved, setSaved] = useState<Record<string, string>>({});
+  const [query, setQuery] = useState('');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -540,10 +561,33 @@ function ContentManager({
           }
         }
         setValues(next);
+        setSaved(next);
       })
       .catch((e: Error) => setError(e.message))
       .finally(() => setLoading(false));
-  }, []);
+  }, [groups]);
+
+  const dirtyKeys = useMemo(
+    () => Object.keys(values).filter((k) => (values[k] ?? '') !== (saved[k] ?? '')),
+    [values, saved]
+  );
+
+  const visibleGroups = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return groups;
+    const hit = (f: ContentField) =>
+      [f.label, f.key, values[f.key], values[`${f.key}.bn`], CONTENT_DEFAULTS[f.key], CONTENT_DEFAULTS[`${f.key}.bn`]]
+        .some((t) => (t ?? '').toLowerCase().includes(q));
+    return groups
+      .map((g) => (g.title.toLowerCase().includes(q) ? g : { ...g, fields: g.fields.filter(hit) }))
+      .filter((g) => g.fields.length > 0);
+  }, [groups, query, values]);
+
+  const reload = () => {
+    if (dirtyKeys.length && !window.confirm(`Discard ${dirtyKeys.length} unsaved change(s)?`)) return;
+    setStatus(null);
+    load();
+  };
 
   useEffect(() => {
     load();
@@ -554,14 +598,13 @@ function ContentManager({
     setError(null);
     setStatus(null);
     try {
+      // Send only what changed, so two people editing different tabs can't
+      // overwrite each other's work with stale values.
       const payload: Record<string, string> = {};
-      for (const group of groups) {
-        for (const field of group.fields) {
-          for (const key of fieldKeys(field)) payload[key] = values[key] ?? '';
-        }
-      }
-      const res = await api.put<{ updated: number }>('/admin/settings', payload);
-      setStatus(`Saved ${res.updated} fields � refresh the storefront to see them.`);
+      for (const key of dirtyKeys) payload[key] = values[key] ?? '';
+      await api.put<{ updated: number }>('/admin/settings', payload);
+      setSaved((prev) => ({ ...prev, ...payload }));
+      setStatus(`Saved ${dirtyKeys.length} change(s) — refresh the storefront to see them.`);
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -580,11 +623,11 @@ function ContentManager({
         icon={<Megaphone className="w-5 h-5" />}
         actions={
           <>
-            <Button variant="ghost" onClick={load} className="gap-1">
+            <Button variant="ghost" onClick={reload} className="gap-1">
               <RefreshCw className="w-3.5 h-3.5" /> Reload
             </Button>
-            <Button onClick={() => void save()} disabled={saving}>
-              Save changes
+            <Button onClick={() => void save()} disabled={saving || dirtyKeys.length === 0}>
+              {saving ? 'Saving…' : dirtyKeys.length ? `Save ${dirtyKeys.length} change${dirtyKeys.length === 1 ? '' : 's'}` : 'Saved'}
             </Button>
           </>
         }
@@ -593,8 +636,27 @@ function ContentManager({
       {error && <p className="text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2">{error}</p>}
       {status && <p className="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2">{status}</p>}
 
+      <div className="relative max-w-sm">
+        <Search className="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" />
+        <input
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Find a text — e.g. “checkout” or a word you see on the site"
+          className="w-full pl-9 pr-8 py-2 rounded-xl border border-neutral-200 bg-white text-sm outline-none focus:border-[#D8232A]"
+        />
+        {query && (
+          <button onClick={() => setQuery('')} className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-neutral-400 hover:text-neutral-700 cursor-pointer">
+            <X className="w-3.5 h-3.5" />
+          </button>
+        )}
+      </div>
+
+      {visibleGroups.length === 0 && (
+        <p className="text-sm text-neutral-500">Nothing matches “{query}”.</p>
+      )}
+
       <div className="grid gap-4 lg:grid-cols-2">
-        {groups.map((group) => (
+        {visibleGroups.map((group) => (
           <div key={group.title} className="bg-white rounded-2xl border border-neutral-200 p-5 space-y-3">
             <div>
               <h3 className="text-sm font-bold text-neutral-900">{group.title}</h3>
@@ -618,7 +680,7 @@ function ContentManager({
                   )}
                 </Field>
                 {!field.single && (
-                  <Field label="?????">
+                  <Field label="বাংলা">
                     {field.long ? (
                       <TextArea
                         value={values[`${field.key}.bn`] ?? ''}
@@ -647,76 +709,97 @@ function ContentManager({
   );
 }
 
-function FeaturedManager() {
+/* ── Hub: everything that shapes the storefront, one click away ─────────── */
+
+const goTo = (page: string) => window.dispatchEvent(new CustomEvent('aks-admin-navigate', { detail: page }));
+
+const HUB_LINKS: { page: string; title: string; desc: string; icon: React.ReactNode; permission: string }[] = [
+  { page: 'slides', title: 'Hero Slides', desc: 'Big banners at the top of the home page', icon: <ImageIcon className="w-4 h-4" />, permission: PERM.SLIDES_VIEW },
+  { page: 'categories', title: 'Categories', desc: 'Divisions, subcategories & their pictures', icon: <LayoutGrid className="w-4 h-4" />, permission: PERM.CATEGORIES_VIEW },
+  { page: 'products', title: 'Featured Products', desc: 'Products → Edit → “Featured on homepage”', icon: <ShoppingBag className="w-4 h-4" />, permission: PERM.PRODUCTS_VIEW },
+  { page: 'offers', title: 'Offer Images', desc: 'Artwork for the Active Offers section', icon: <Percent className="w-4 h-4" />, permission: PERM.STOREFRONT_VIEW },
+  { page: 'lovedproducts', title: 'Loved Products', desc: '“Loved by our customers” section', icon: <Heart className="w-4 h-4" />, permission: PERM.STOREFRONT_VIEW },
+  { page: 'gallery', title: 'Gallery Images', desc: 'Image grid right above the footer', icon: <Images className="w-4 h-4" />, permission: PERM.STOREFRONT_VIEW },
+  { page: 'pages', title: 'Content Pages', desc: 'About us, policies & help pages', icon: <FileText className="w-4 h-4" />, permission: PERM.STOREFRONT_VIEW },
+];
+
+function StorefrontHub() {
+  const can = useCan();
+  const links = HUB_LINKS.filter((l) => can(l.permission));
+  if (links.length === 0) return null;
   return (
-    <div className="bg-white rounded-2xl border border-neutral-200 p-6">
-      <h2 className="text-lg font-semibold mb-4">Featured Products</h2>
-      <div className="p-4 bg-amber-50 rounded-xl border border-amber-200">
-        <p className="text-sm text-amber-800">?? Go to <strong>Products</strong> ? Edit product ? turn on <strong>Featured on homepage</strong> (and optionally set a <strong>Featured order</strong>, 1 = first). Section headings/copy live in the <strong>Homepage</strong> tab.</p>
-      </div>
+    <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+      {links.map((l) => (
+        <button
+          key={l.page}
+          onClick={() => goTo(l.page)}
+          className="group flex items-start gap-3 text-left p-3 rounded-xl bg-white border border-neutral-200 hover:border-[#D8232A]/40 hover:shadow-sm transition cursor-pointer"
+        >
+          <span className="w-8 h-8 rounded-lg bg-[#D8232A]/10 text-[#D8232A] flex items-center justify-center shrink-0">{l.icon}</span>
+          <span className="min-w-0 flex-1">
+            <span className="flex items-center gap-1 text-sm font-bold text-neutral-900">
+              {l.title}
+              <ArrowRight className="w-3.5 h-3.5 text-neutral-300 group-hover:text-[#D8232A] transition" />
+            </span>
+            <span className="block text-[11px] text-neutral-500 leading-snug">{l.desc}</span>
+          </span>
+        </button>
+      ))}
     </div>
   );
 }
 
+const TABS = [
+  { id: 'announcements', label: 'Announcement Bar' },
+  { id: 'promo', label: 'Promotions' },
+  { id: 'content', label: 'Homepage text' },
+  { id: 'shopui', label: 'Shop & checkout text' },
+  { id: 'footer', label: 'Footer text' },
+] as const;
+type TabId = (typeof TABS)[number]['id'];
+
 export default function StorefrontPage() {
-  const [activeTab, setActiveTab] = useState('announcements');
+  const [activeTab, setActiveTab] = useState<TabId>('announcements');
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-neutral-900">Storefront Management</h1>
-        <p className="text-sm text-neutral-500 mt-1">Hero slider, promotions, announcement bar and homepage copy � stored in the database.</p>
+        <h1 className="text-2xl font-bold text-neutral-900">Storefront</h1>
+        <p className="text-sm text-neutral-500 mt-1">Everything shoppers see on the website. Pick a section below, or edit the bar and text right here.</p>
       </div>
+      <StorefrontHub />
       <div className="flex gap-1 bg-neutral-100 p-1 rounded-xl w-fit overflow-x-auto max-w-full">
-        {[
-          { id: 'hero', label: 'Hero Slider' },
-          { id: 'announcements', label: 'Announcement Bar' },
-          { id: 'featured', label: 'Featured Products' },
-          { id: 'promo', label: 'Promotions' },
-          { id: 'content', label: 'Homepage' },
-        { id: 'shopui', label: 'Shop UI' },
-        { id: 'footer', label: 'Footer' },
-        ].map((tab) => (
-          <button key={tab.id} onClick={() => setActiveTab(tab.id)} className={`px-4 py-2 rounded-lg text-sm font-medium transition-all whitespace-nowrap ${activeTab === tab.id ? 'bg-white text-neutral-900 shadow-sm' : 'text-neutral-500 hover:text-neutral-700'}`}>
+        {TABS.map((tab) => (
+          <button key={tab.id} onClick={() => setActiveTab(tab.id)} className={`px-4 py-2 rounded-lg text-sm font-medium transition-all whitespace-nowrap cursor-pointer ${activeTab === tab.id ? 'bg-white text-neutral-900 shadow-sm' : 'text-neutral-500 hover:text-neutral-700'}`}>
             {tab.label}
           </button>
         ))}
       </div>
-      {activeTab === 'hero' && <HeroSlidesManagerStub />}
       {activeTab === 'announcements' && <AnnouncementManager />}
-      {activeTab === 'featured' && <FeaturedManager />}
       {activeTab === 'promo' && <PromoManager />}
       {activeTab === 'content' && (
         <ContentManager
+          key="content"
           groups={HOMEPAGE_GROUPS}
-          title="Homepage content"
-          hint="Section headings and copy for the storefront home page — English and বাংলা. Leave a field empty to keep the built-in default (shown as a placeholder)."
+          title="Homepage text"
+          hint="Section headings and copy for the home page — English and বাংলা. Leave a field empty to keep the built-in default (shown in grey)."
         />
       )}
       {activeTab === 'shopui' && (
         <ContentManager
+          key="shopui"
           groups={SHOP_UI_GROUPS}
-          title="Shop UI copy"
-          hint="The product listing (filters, sort labels, result count, empty state) in both languages. Leave a field empty to keep the built-in default."
+          title="Shop & checkout text"
+          hint="Product listing, product page, cart, checkout and order-tracking wording in both languages. Leave a field empty to keep the built-in default."
         />
       )}
       {activeTab === 'footer' && (
         <ContentManager
+          key="footer"
           groups={FOOTER_GROUPS}
-          title="Footer content"
-          hint="Footer copy in both languages. Leave a field empty to keep the built-in default (shown as a placeholder)."
+          title="Footer text"
+          hint="Footer copy in both languages. Leave a field empty to keep the built-in default (shown in grey)."
         />
       )}
-    </div>
-  );
-}
-
-/** Hero slides live on the separate Hero Slides module � this stub links there. */
-function HeroSlidesManagerStub() {
-  return (
-    <div className="bg-white rounded-2xl border border-neutral-200 p-6">
-      <h2 className="text-lg font-semibold mb-3">Hero Slider</h2>
-      <p className="text-sm text-neutral-500 mb-3">Manage hero slides from the dedicated <strong>Hero Slides</strong> module in the sidebar.</p>
-      <button onClick={() => window.dispatchEvent(new CustomEvent('aks-admin-navigate', { detail: 'slides' }))} className="px-4 py-2 bg-[#D8232A] text-white text-xs font-bold rounded-lg hover:bg-[#b51c22] cursor-pointer">Open Hero Slides ?</button>
     </div>
   );
 }
