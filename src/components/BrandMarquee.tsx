@@ -27,7 +27,7 @@ export const BrandMarquee: React.FC = () => {
               style={{ backgroundColor: d.accent }}
               aria-hidden="true"
             />
-            <span className="text-lg font-black tracking-tight text-neutral-900 transition-colors group-hover:text-[#D8232A]">
+            <span className="text-lg font-black tracking-tight text-neutral-900 transition-colors group-hover:text-[#1E9A6C]">
               {d.brand}
             </span>
             <span className="hidden text-sm font-semibold text-neutral-400 md:inline">

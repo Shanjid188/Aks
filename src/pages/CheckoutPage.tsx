@@ -15,8 +15,11 @@ import { navigate } from '../lib/router';
 import { useSiteContent } from '../context/SiteContentContext';
 import { useLocalized, fillTokens } from '../components/Localized';
 import type { Order } from '../types';
+import type { BdDivision } from '../data/bdLocations';
+import { SearchableSelect } from '../components/SearchableSelect';
 import {
   Banknote,
+  CheckCircle2,
   Loader2,
   Lock,
   Mail,
@@ -36,8 +39,19 @@ const PHONE_ERROR_MESSAGE =
 // the values in DEFAULT_CHECKOUT_CONFIG are the fallback used while settings load.
 
 const inputClass =
-  'w-full pl-9 pr-3 py-2.5 text-sm border border-neutral-300 rounded-xl outline-none focus:border-[#D8232A] transition-colors';
+  'w-full pl-9 pr-3 py-2.5 text-sm border border-neutral-300 rounded-xl outline-none focus:border-[#1E9A6C] transition-colors';
 const labelClass = 'block text-xs font-bold text-neutral-700 mb-1.5';
+
+/** Dhaka-district upazilas outside the city — couriers price these as sub-Dhaka. */
+const DHAKA_OUTER_UPAZILAS = new Set(['Savar', 'Dhamrai', 'Keraniganj', 'Nawabganj', 'Dohar']);
+const SUB_DHAKA_DISTRICTS = new Set(['Gazipur', 'Narayanganj']);
+
+/** Suggested delivery zone id for an address (the shopper can still change it). */
+function suggestZoneId(district: string, thana: string): string {
+  if (district === 'Dhaka') return thana && DHAKA_OUTER_UPAZILAS.has(thana) ? 'sub_dhaka' : 'inside_dhaka';
+  if (SUB_DHAKA_DISTRICTS.has(district)) return 'sub_dhaka';
+  return 'outside_dhaka';
+}
 
 export function CheckoutPage() {
   const {
@@ -54,7 +68,7 @@ export function CheckoutPage() {
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
-  const [division, setDivision] = useState('Dhaka');
+  const [division, setDivision] = useState('');
   const [district, setDistrict] = useState('');
   const [thana, setThana] = useState('');
   const [streetAddress, setStreetAddress] = useState('');
@@ -79,6 +93,70 @@ export function CheckoutPage() {
       checkoutConfig.paymentMethods.some((m) => m.id === current) ? current : checkoutConfig.paymentMethods[0].id
     );
   }, [checkoutConfig]);
+
+  // ── Address pickers: Division → District → Thana/Upazila → Postcode ──
+  // The location list (~55 KB) is loaded only when checkout opens.
+  const [geo, setGeo] = useState<BdDivision[] | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    import('../data/bdLocations').then((m) => {
+      if (!cancelled) setGeo(m.BD_LOCATIONS);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  const divisionRow = geo?.find((d) => d[0] === division);
+  const districtRow = divisionRow?.[2].find((d) => d[0] === district);
+  const areaRow = districtRow?.[2].find((a) => a[0] === thana);
+  const divisionOptions = (geo ?? []).map(([n, bn]) => ({ value: n, label: n, hint: bn }));
+  const districtOptions = (divisionRow?.[2] ?? []).map(([n, bn]) => ({ value: n, label: n, hint: bn }));
+  const thanaOptions = (districtRow?.[2] ?? []).map(([n, bn]) => ({ value: n, label: n, hint: bn }));
+  const postcodeOptions = (areaRow?.[2] ?? []).map(([code, office]) => ({ value: code, label: code, hint: office }));
+  // A postcode we filled in ourselves may be replaced; one the shopper typed is kept.
+  const postcodeWasSuggested = useRef(false);
+  const [zoneAutoFor, setZoneAutoFor] = useState<string | null>(null);
+  const [addressError, setAddressError] = useState(false);
+
+  const applySuggestedZone = (dist: string, area: string) => {
+    const id = suggestZoneId(dist, area);
+    if (checkoutConfig.zones.some((z) => z.id === id)) {
+      setDeliveryMethod(id);
+      setZoneAutoFor(area || dist);
+    }
+  };
+  const clearPostcodeIfSuggested = () => {
+    if (postcodeWasSuggested.current) {
+      setPostalCode('');
+      postcodeWasSuggested.current = false;
+    }
+  };
+  const onDivisionChange = (v: string) => {
+    if (v === division) return;
+    setDivision(v);
+    setDistrict('');
+    setThana('');
+    clearPostcodeIfSuggested();
+  };
+  const onDistrictChange = (v: string) => {
+    if (v === district) return;
+    setDistrict(v);
+    setThana('');
+    clearPostcodeIfSuggested();
+    applySuggestedZone(v, '');
+  };
+  const onThanaChange = (v: string) => {
+    setThana(v);
+    setAddressError(false);
+    applySuggestedZone(district, v);
+    const first = districtRow?.[2].find((a) => a[0] === v)?.[2][0]?.[0];
+    if (first && (postalCode === '' || postcodeWasSuggested.current)) {
+      setPostalCode(first);
+      postcodeWasSuggested.current = true;
+    } else if (!first) {
+      clearPostcodeIfSuggested();
+    }
+  };
 
   const [phoneError, setPhoneError] = useState<string | null>(null);
   const [isPlacingOrder, setIsPlacingOrder] = useState(false);
@@ -153,6 +231,13 @@ export function CheckoutPage() {
     // Real validation (not just HTML `required`) for the customer phone number.
     if (!BD_PHONE_REGEX.test(phone.trim())) {
       setPhoneError(PHONE_ERROR_MESSAGE);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    // The pickers must hold real choices from the list, not stray typed text.
+    if (!divisionRow || !districtRow || !areaRow) {
+      setAddressError(true);
+      setOrderError('Please choose your division, district and thana / upazila from the lists.');
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
@@ -248,7 +333,7 @@ export function CheckoutPage() {
           {/* Delivery Information */}
           <section className="bg-white border border-neutral-200 rounded-2xl p-5 sm:p-6">
             <h2 className="text-sm font-black text-neutral-900 tracking-tight flex items-center gap-2">
-              <MapPin className="w-4 h-4 text-[#D8232A]" /> {t(content.checkoutDeliveryHeading, content.checkoutDeliveryHeadingBn)}
+              <MapPin className="w-4 h-4 text-[#1E9A6C]" /> {t(content.checkoutDeliveryHeading, content.checkoutDeliveryHeadingBn)}
             </h2>
             <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
@@ -289,7 +374,7 @@ export function CheckoutPage() {
                     type="checkbox"
                     checked={remindMe}
                     onChange={(e) => onRemindMeChange(e.target.checked)}
-                    className="mt-0.5 w-4 h-4 accent-[#D8232A] shrink-0"
+                    className="mt-0.5 w-4 h-4 accent-[#1E9A6C] shrink-0"
                   />
                   <span>
                     {CART_REMINDER_CONSENT_TEXT}
@@ -299,29 +384,69 @@ export function CheckoutPage() {
                   </span>
                 </label>
               </div>
-              <div className="sm:col-span-2">
-                <label htmlFor="co-street" className={labelClass}>Street Address ঠিকানা</label>
-                <input id="co-street" type="text" required value={streetAddress} onChange={(e) => setStreetAddress(e.target.value)} placeholder={t(content.checkoutStreetPlaceholder, content.checkoutStreetPlaceholderBn)} className={`${inputClass} pl-3.5`} />
-              </div>
+              {/* Searchable cascade: Division → District → Thana/Upazila → Postcode */}
               <div>
                 <label htmlFor="co-division" className={labelClass}>{t(content.checkoutDivision, content.checkoutDivisionBn)}</label>
-                <select id="co-division" value={division} onChange={(e) => setDivision(e.target.value)} className="w-full py-2.5 px-3 text-sm border border-neutral-300 rounded-xl outline-none focus:border-[#D8232A] bg-white">
-                  {['Dhaka', 'Chittagong', 'Sylhet', 'Rajshahi', 'Khulna', 'Barisal', 'Rangpur', 'Mymensingh'].map((d) => (
-                    <option key={d} value={d}>{d}</option>
-                  ))}
-                </select>
+                <SearchableSelect
+                  id="co-division"
+                  required
+                  value={division}
+                  onChange={onDivisionChange}
+                  options={divisionOptions}
+                  placeholder={geo ? 'Search division…' : 'Loading…'}
+                  disabled={!geo}
+                  invalid={addressError && !divisionRow}
+                />
               </div>
               <div>
                 <label htmlFor="co-district" className={labelClass}>{t(content.checkoutDistrict, content.checkoutDistrictBn)}</label>
-                <input id="co-district" type="text" required value={district} onChange={(e) => setDistrict(e.target.value)} className={`${inputClass} pl-3.5`} />
+                <SearchableSelect
+                  id="co-district"
+                  required
+                  value={district}
+                  onChange={onDistrictChange}
+                  options={districtOptions}
+                  placeholder="Search district…"
+                  disabled={!divisionRow}
+                  disabledHint="Choose a division first"
+                  invalid={addressError && !districtRow}
+                />
               </div>
               <div>
-                <label htmlFor="co-thana" className={labelClass}>Thana / Area এলাকা</label>
-                <input id="co-thana" type="text" required value={thana} onChange={(e) => setThana(e.target.value)} className={`${inputClass} pl-3.5`} />
+                <label htmlFor="co-thana" className={labelClass}>Thana / Upazila থানা / উপজেলা</label>
+                <SearchableSelect
+                  id="co-thana"
+                  required
+                  value={thana}
+                  onChange={onThanaChange}
+                  options={thanaOptions}
+                  placeholder="Search thana / upazila…"
+                  disabled={!districtRow}
+                  disabledHint="Choose a district first"
+                  invalid={addressError && !areaRow}
+                />
               </div>
               <div>
                 <label htmlFor="co-postal" className={labelClass}>{t(content.checkoutPostal, content.checkoutPostalBn)}</label>
-                <input id="co-postal" type="text" value={postalCode} onChange={(e) => setPostalCode(e.target.value)} className={`${inputClass} pl-3.5`} />
+                <SearchableSelect
+                  id="co-postal"
+                  allowCustom
+                  inputMode="numeric"
+                  value={postalCode}
+                  onChange={(v) => {
+                    setPostalCode(v);
+                    postcodeWasSuggested.current = false;
+                  }}
+                  options={postcodeOptions}
+                  placeholder={postcodeOptions.length ? 'Pick or type postcode' : 'e.g. 1205'}
+                />
+                {postcodeWasSuggested.current && postalCode && (
+                  <p className="mt-1 text-[11px] text-neutral-400">Suggested for {thana} — change it if yours differs.</p>
+                )}
+              </div>
+              <div className="sm:col-span-2">
+                <label htmlFor="co-street" className={labelClass}>Street Address ঠিকানা</label>
+                <input id="co-street" type="text" required value={streetAddress} onChange={(e) => setStreetAddress(e.target.value)} placeholder={t(content.checkoutStreetPlaceholder, content.checkoutStreetPlaceholderBn)} className={`${inputClass} pl-3.5`} />
               </div>
               <div className="sm:col-span-2">
                 <label htmlFor="co-note" className={labelClass}>{t(content.checkoutNote, content.checkoutNoteBn)}</label>
@@ -331,7 +456,7 @@ export function CheckoutPage() {
                   onChange={(e) => setDeliveryInstructions(e.target.value)}
                   rows={2}
                   placeholder={t(content.checkoutNotePlaceholder, content.checkoutNotePlaceholderBn)}
-                  className="w-full px-3.5 py-2.5 text-sm border border-neutral-300 rounded-xl outline-none focus:border-[#D8232A] resize-none"
+                  className="w-full px-3.5 py-2.5 text-sm border border-neutral-300 rounded-xl outline-none focus:border-[#1E9A6C] resize-none"
                 />
               </div>
             </div>
@@ -339,32 +464,80 @@ export function CheckoutPage() {
           {/* __CHECKOUT_AREA_PAYMENT__ */}
           <section className="bg-white rounded-2xl border border-neutral-200 p-5">
             <h2 className="text-sm font-black text-neutral-900 flex items-center gap-2 mb-4">
-              <Truck className="w-4 h-4 text-[#D8232A]" /> {t(content.checkoutAreaPaymentHeading, content.checkoutAreaPaymentHeadingBn)}
+              <Truck className="w-4 h-4 text-[#1E9A6C]" /> {t(content.checkoutAreaPaymentHeading, content.checkoutAreaPaymentHeadingBn)}
             </h2>
 
-            {/* Delivery zones */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
+            {/* Free-delivery nudge */}
+            {isFreeShip ? (
+              <div className="mb-4 flex items-center gap-2 rounded-xl bg-emerald-50 border border-emerald-200 px-3.5 py-2.5 text-xs font-bold text-emerald-700">
+                <CheckCircle2 className="w-4 h-4 shrink-0" /> You've unlocked FREE delivery on this order!
+              </div>
+            ) : (
+              cartSubtotal < freeShippingThreshold && (
+                <div className="mb-4 rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5">
+                  <p className="text-xs text-amber-900">
+                    Add <strong>{formatPrice(freeShippingThreshold - cartSubtotal, currency)}</strong> more for{' '}
+                    <strong>FREE delivery</strong>
+                  </p>
+                  <div className="mt-2 h-1.5 rounded-full bg-amber-100 overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-amber-400 transition-all"
+                      style={{ width: `${Math.min(100, (cartSubtotal / freeShippingThreshold) * 100)}%` }}
+                    />
+                  </div>
+                </div>
+              )
+            )}
+
+            {/* Delivery zones — simple rows, the price is the hero */}
+            <div className="space-y-2.5 mb-6" role="radiogroup" aria-label="Delivery area">
               {checkoutConfig.zones.map((zone) => {
                 const selected = deliveryMethod === zone.id;
                 return (
                   <button
                     key={zone.id}
                     type="button"
-                    onClick={() => setDeliveryMethod(zone.id)}
-                    className={`text-left rounded-xl border-2 p-3 transition-colors cursor-pointer ${
+                    role="radio"
+                    aria-checked={selected}
+                    onClick={() => {
+                      setDeliveryMethod(zone.id);
+                      setZoneAutoFor(null);
+                    }}
+                    className={`w-full flex items-center gap-3 rounded-xl border-2 px-4 py-3 text-left transition-all cursor-pointer ${
                       selected
-                        ? 'border-[#D8232A] bg-red-50/50'
-                        : 'border-neutral-200 hover:border-neutral-300'
+                        ? 'border-brand-500 bg-brand-50 shadow-sm'
+                        : 'border-neutral-200 bg-white hover:border-neutral-300'
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-bold text-neutral-900">{zone.label}</span>
-                      {selected && <span className="w-2 h-2 rounded-full bg-[#D8232A]" />}
-                    </div>
-                    <span className="text-[11px] text-neutral-500">{zone.labelBn}</span>
-                    <p className="text-sm font-black text-[#D8232A] mt-1">
-                      {isFreeShip ? 'Free' : `BDT ${zone.fee}`}
-                    </p>
+                    <span
+                      className={`w-5 h-5 shrink-0 rounded-full border-2 flex items-center justify-center ${
+                        selected ? 'border-brand-500' : 'border-neutral-300'
+                      }`}
+                    >
+                      {selected && <span className="w-2.5 h-2.5 rounded-full bg-brand-500" />}
+                    </span>
+                    <span className="flex-1 min-w-0">
+                      <span className="block text-sm font-bold text-neutral-900">
+                        {zone.label}
+                        {zone.labelBn && <span className="block sm:inline sm:ml-1.5 text-xs sm:text-sm font-medium text-neutral-500">{zone.labelBn}</span>}
+                      </span>
+                      {selected && zoneAutoFor && (
+                        <span className="block text-[11px] text-brand-500 mt-0.5">Auto-selected for {zoneAutoFor}</span>
+                      )}
+                    </span>
+                    {isFreeShip ? (
+                      <span className="shrink-0 rounded-lg bg-emerald-500 px-3 py-1.5 text-sm font-black text-white">
+                        FREE
+                      </span>
+                    ) : (
+                      <span
+                        className={`shrink-0 rounded-lg px-3 py-1.5 text-sm font-black ${
+                          selected ? 'bg-brand-500 text-white' : 'bg-neutral-100 text-neutral-800'
+                        }`}
+                      >
+                        {formatPrice(zone.fee, currency)}
+                      </span>
+                    )}
                   </button>
                 );
               })}
@@ -380,15 +553,15 @@ export function CheckoutPage() {
                       type="button"
                       onClick={() => setPaymentMethodId(method.id)}
                       className={`w-full text-left rounded-xl border-2 p-3 flex items-center gap-3 transition-colors cursor-pointer ${
-                        selected ? 'border-[#D8232A] bg-red-50/40' : 'border-neutral-200 hover:border-neutral-300'
+                        selected ? 'border-[#1E9A6C] bg-brand-50' : 'border-neutral-200 hover:border-neutral-300'
                       }`}
                     >
                       <span
                         className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${
-                          selected ? 'border-[#D8232A]' : 'border-neutral-300'
+                          selected ? 'border-[#1E9A6C]' : 'border-neutral-300'
                         }`}
                       >
-                        {selected && <span className="w-2 h-2 rounded-full bg-[#D8232A]" />}
+                        {selected && <span className="w-2 h-2 rounded-full bg-[#1E9A6C]" />}
                       </span>
                       <span className="flex-1">
                         <span className="block text-xs font-bold text-neutral-900">{method.label}</span>
@@ -396,7 +569,7 @@ export function CheckoutPage() {
                           {method.manual ? method.labelBn || 'Send the money first, then add the transaction ID' : method.labelBn || 'Pay when your order arrives'}
                         </span>
                       </span>
-                      <Banknote className="w-4 h-4 text-[#D8232A]" />
+                      <Banknote className="w-4 h-4 text-[#1E9A6C]" />
                     </button>
 
                     {selected && method.manual && (
@@ -413,7 +586,7 @@ export function CheckoutPage() {
                           value={paymentReference}
                           onChange={(e) => setPaymentReference(e.target.value)}
                           placeholder="e.g. 8N7A2K4LQ9"
-                          className="w-full px-3 py-2.5 text-sm border border-amber-300 rounded-xl outline-none focus:border-[#D8232A] bg-white"
+                          className="w-full px-3 py-2.5 text-sm border border-amber-300 rounded-xl outline-none focus:border-[#1E9A6C] bg-white"
                         />
                         <p className="text-[10px] text-amber-800">
                           Your order stays unpaid until our team verifies the transfer.
@@ -481,7 +654,7 @@ export function CheckoutPage() {
               </div>
               <div className="border-t border-neutral-100 pt-2 flex justify-between">
                 <dt className="font-black text-neutral-900">{t(content.cartTotalShort, content.cartTotalShortBn)}</dt>
-                <dd className="text-base font-black text-[#D8232A]">{formatPrice(orderTotal, currency)}</dd>
+                <dd className="text-base font-black text-[#1E9A6C]">{formatPrice(orderTotal, currency)}</dd>
               </div>
             </dl>
 
@@ -490,7 +663,7 @@ export function CheckoutPage() {
               type="submit"
               form="checkout-form"
               disabled={isPlacingOrder || !!phoneError}
-              className="mt-5 w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-[#D8232A] text-white text-xs font-black rounded-full hover:bg-[#b51c22] disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer"
+              className="mt-5 w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-[#1E9A6C] text-white text-xs font-black rounded-full hover:bg-[#17835B] disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer"
             >
               {isPlacingOrder ? (
                 <>

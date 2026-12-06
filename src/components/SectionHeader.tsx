@@ -1,67 +1,41 @@
 import React from 'react';
 
 interface SectionHeaderProps {
-  /** Small uppercase label above the title (icon or text). */
-  eyebrow: React.ReactNode;
-  /** Tailwind bg class for the pulsing dot next to the eyebrow. */
+  /** Kept for compatibility with existing callers; not shown. */
+  eyebrow?: React.ReactNode;
+  /** Kept for compatibility with existing callers; unused. */
   accentDotClass?: string;
   title: string;
+  /** Kept for compatibility with existing callers; not shown. */
   subtitle?: string;
-  /** Optional right-side slot (e.g. a "View all" pill button). */
+  /** Optional right-side slot (e.g. a "View all items" link). */
   action?: React.ReactNode;
+  /** Centered big title with no rule (Featured Categories / Top Selling style). */
   centered?: boolean;
 }
 
 /**
- * Shared home-page section header — big modern e-commerce typography with a
- * hand-drawn squiggle illustration under the title.
+ * Shared home-page section header.
+ *  - default: title on the left with a short brand bar under it, sitting on a
+ *    thin full-width rule, and the "View all items" link on the right.
+ *  - centered: one big centered title, no rule.
  */
-export const SectionHeader: React.FC<SectionHeaderProps> = ({
-  eyebrow,
-  accentDotClass = 'bg-[#D8232A]',
-  title,
-  subtitle,
-  action,
-  centered = false,
-}) => (
-  <div
-    className={`flex flex-col ${
-      centered ? 'items-center text-center' : 'sm:flex-row sm:items-end sm:justify-between'
-    } gap-5 mb-10 sm:mb-14`}
-  >
-    <div className="max-w-2xl">
-      <div
-        className={`flex items-center gap-2 text-sm font-extrabold uppercase tracking-[0.18em] text-[#D8232A] ${
-          centered ? 'justify-center' : ''
-        }`}
-      >
-        <span className={`h-2 w-2 rounded-full ${accentDotClass} animate-pulse`} />
-        {eyebrow}
-      </div>
-
-      <h2 className="mt-2.5 text-[1.9rem] leading-[1.12] sm:text-4xl lg:text-[2.7rem] font-black tracking-tight text-neutral-900">
+export const SectionHeader: React.FC<SectionHeaderProps> = ({ title, action, centered = false }) => {
+  if (centered) {
+    return (
+      <h2 className="mb-4 text-center text-xl font-semibold text-neutral-800 sm:mb-6 sm:text-[28px] sm:leading-9">
         {title}
-        {/* hand-drawn squiggle accent */}
-        <svg
-          viewBox="0 0 220 12"
-          fill="none"
-          aria-hidden="true"
-          className={`mt-1.5 h-2.5 w-40 sm:w-56 text-[#D8232A]/70 ${centered ? 'mx-auto' : ''}`}
-        >
-          <path
-            d="M3 9C30 3 55 3 82 7s55 4 82-2 40-3 53 1"
-            stroke="currentColor"
-            strokeWidth="3"
-            strokeLinecap="round"
-          />
-        </svg>
       </h2>
+    );
+  }
 
-      {subtitle && (
-        <p className="mt-3.5 text-base sm:text-lg leading-relaxed text-neutral-600">{subtitle}</p>
-      )}
+  return (
+    <div className="mb-4 flex items-end justify-between gap-3 border-b border-neutral-200 sm:mb-7">
+      <div className="relative min-w-0 pb-3">
+        <h2 className="truncate text-lg font-bold text-neutral-800 sm:text-xl">{title}</h2>
+        <span aria-hidden="true" className="absolute -bottom-0.5 left-0 h-1 w-10 rounded-full bg-brand-500" />
+      </div>
+      {action && <div className="shrink-0 pb-3">{action}</div>}
     </div>
-
-    {action && <div className="shrink-0">{action}</div>}
-  </div>
-);
+  );
+};

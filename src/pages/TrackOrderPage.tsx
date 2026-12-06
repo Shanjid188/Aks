@@ -70,13 +70,13 @@ export function TrackOrderPage() {
               onChange={(e) => setInput(e.target.value)}
               placeholder={t(content.trackOrderInputPlaceholder, content.trackOrderInputPlaceholderBn)}
               aria-label={t(content.trackOrderInputAria, content.trackOrderInputAriaBn)}
-              className="w-full pl-10 pr-3 py-2.5 text-sm font-semibold rounded-xl border border-neutral-300 focus:outline-none focus:ring-2 focus:ring-[#D8232A]/30 focus:border-[#D8232A]"
+              className="w-full pl-10 pr-3 py-2.5 text-sm font-semibold rounded-xl border border-neutral-300 focus:outline-none focus:ring-2 focus:ring-[#1E9A6C]/30 focus:border-[#1E9A6C]"
             />
           </div>
           <button
             type="submit"
             disabled={searching}
-            className="px-5 py-2.5 bg-[#D8232A] text-white text-xs font-black rounded-xl hover:bg-[#b51c22] transition-colors cursor-pointer disabled:opacity-60"
+            className="px-5 py-2.5 bg-[#1E9A6C] text-white text-xs font-black rounded-xl hover:bg-[#17835B] transition-colors cursor-pointer disabled:opacity-60"
           >
             {searching ? '…' : t(content.trackOrderSearch, content.trackOrderSearchBn)}
           </button>
@@ -85,7 +85,7 @@ export function TrackOrderPage() {
 
       {searching && (
         <div className="text-center py-8">
-          <Loader2 className="w-6 h-6 text-[#D8232A] animate-spin mx-auto" />
+          <Loader2 className="w-6 h-6 text-[#1E9A6C] animate-spin mx-auto" />
         </div>
       )}
 
@@ -138,7 +138,7 @@ function OrderResult({ order, onClose }: { order: Order; onClose: () => void }) 
           <p className="text-[11px] font-bold uppercase tracking-wide text-neutral-400">
             {t(content.orderTrackingLabel, content.orderTrackingLabelBn)}
           </p>
-          <p className="text-sm font-black text-[#D8232A]">{order.trackingCode}</p>
+          <p className="text-sm font-black text-[#1E9A6C]">{order.trackingCode}</p>
         </div>
         {order.courierTrackingCode && (
           <div>
@@ -151,7 +151,7 @@ function OrderResult({ order, onClose }: { order: Order; onClose: () => void }) 
                 href={order.courierTrackingLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-sm font-black text-neutral-900 underline decoration-neutral-300 hover:decoration-[#D8232A] break-all"
+                className="inline-flex items-center gap-1 text-sm font-black text-neutral-900 underline decoration-neutral-300 hover:decoration-[#1E9A6C] break-all"
               >
                 {order.courierTrackingCode} <ExternalLink className="w-3.5 h-3.5 shrink-0" />
               </a>
@@ -203,7 +203,7 @@ function OrderResult({ order, onClose }: { order: Order; onClose: () => void }) 
                 <div className="flex flex-col items-center shrink-0">
                   <div
                     className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-black ${
-                      i <= currentStep ? 'bg-[#D8232A] text-white' : 'bg-neutral-200 text-neutral-400'
+                      i <= currentStep ? 'bg-[#1E9A6C] text-white' : 'bg-neutral-200 text-neutral-400'
                     }`}
                   >
                     {i + 1}
@@ -214,7 +214,7 @@ function OrderResult({ order, onClose }: { order: Order; onClose: () => void }) 
                 </div>
                 {i < TRACKER_FLOW.length - 1 && (
                   <div
-                    className={`flex-1 h-0.5 mx-1 mb-4 ${i < currentStep ? 'bg-[#D8232A]' : 'bg-neutral-200'}`}
+                    className={`flex-1 h-0.5 mx-1 mb-4 ${i < currentStep ? 'bg-[#1E9A6C]' : 'bg-neutral-200'}`}
                   />
                 )}
               </React.Fragment>
@@ -294,7 +294,7 @@ function OrderResult({ order, onClose }: { order: Order; onClose: () => void }) 
           </div>
           <div className="flex justify-between pt-1.5 text-base font-black text-neutral-900">
             <span>{t(content.cartTotalShort, content.cartTotalShortBn)}</span>
-            <span className="text-[#D8232A]">{formatPrice(order.total, 'BDT')}</span>
+            <span className="text-[#1E9A6C]">{formatPrice(order.total, 'BDT')}</span>
           </div>
         </div>
       </div>

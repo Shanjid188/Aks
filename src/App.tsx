@@ -76,7 +76,7 @@ export function SeoTags() {
 
 function MainAppContent() {
   return (
-    <div className="min-h-screen flex flex-col bg-white text-neutral-900 font-sans antialiased selection:bg-[#D8232A] selection:text-white">
+    <div className="min-h-screen flex flex-col bg-white text-neutral-900 font-sans antialiased selection:bg-[#1E9A6C] selection:text-white">
       <SeoTags />
       <Header />
       <main className="flex-1">

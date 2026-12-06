@@ -93,7 +93,7 @@ export const SizeGuideModal: React.FC = () => {
         {/* Header */}
         <div className="p-5 border-b border-neutral-200 flex items-center justify-between bg-neutral-50">
           <div className="flex items-center gap-2">
-            <Package className="w-5 h-5 text-[#D8232A]" />
+            <Package className="w-5 h-5 text-[#1E9A6C]" />
             <h3 className="font-black text-base text-neutral-900 tracking-tight">
               AKS Mart Product Guide
             </h3>
@@ -125,7 +125,7 @@ export const SizeGuideModal: React.FC = () => {
                 onClick={() => setSelectedCategory(cat.id as any)}
                 className={`px-3 py-2 rounded-xl border text-xs font-semibold transition-all text-center cursor-pointer ${
                   selectedCategory === cat.id
-                    ? 'border-[#D8232A] bg-[#D8232A]/10 text-[#D8232A] shadow-xs'
+                    ? 'border-[#1E9A6C] bg-[#1E9A6C]/10 text-[#1E9A6C] shadow-xs'
                     : 'border-neutral-200 hover:border-neutral-300 text-neutral-700 bg-white'
                 }`}
               >
@@ -144,7 +144,7 @@ export const SizeGuideModal: React.FC = () => {
           <ul className="space-y-2 text-xs text-neutral-700 leading-relaxed">
             {current.items.map((item, i) => (
               <li key={i} className="flex items-start gap-2">
-                <Sparkles className="w-3.5 h-3.5 text-[#D8232A] shrink-0 mt-0.5" />
+                <Sparkles className="w-3.5 h-3.5 text-[#1E9A6C] shrink-0 mt-0.5" />
                 <span>{item}</span>
               </li>
             ))}
@@ -154,7 +154,7 @@ export const SizeGuideModal: React.FC = () => {
         {/* Quick help */}
         <div className="p-4 bg-neutral-50 border-t border-neutral-200 text-xs text-neutral-600">
           <h5 className="font-bold text-neutral-900 flex items-center gap-1.5 mb-1">
-            <HelpCircle className="w-4 h-4 text-[#D8232A]" /> Need more help?
+            <HelpCircle className="w-4 h-4 text-[#1E9A6C]" /> Need more help?
           </h5>
           <p>
             Chat with our team via the Support tab in your account. Reference your

@@ -112,14 +112,14 @@ const CartContents: React.FC = () => {
   if (cart.length === 0) {
     return (
       <div className="max-w-3xl mx-auto px-4 py-20 text-center">
-        <div className="w-16 h-16 bg-red-50 text-[#D8232A] rounded-full flex items-center justify-center mx-auto mb-5">
+        <div className="w-16 h-16 bg-brand-50 text-[#1E9A6C] rounded-full flex items-center justify-center mx-auto mb-5">
           <ShoppingBag className="w-8 h-8" />
         </div>
         <h1 className="text-xl font-black text-neutral-900">{t(content.cartEmptyTitle, content.cartEmptyTitleBn)}</h1>
         <p className="text-sm text-neutral-500 mt-2">{t(content.cartEmptyHint, content.cartEmptyHintBn)}</p>
         <Link
           to="/products"
-          className="mt-6 inline-flex items-center gap-2 px-6 py-3 bg-[#D8232A] text-white text-xs font-bold rounded-full hover:bg-[#b51c22] transition-colors"
+          className="mt-6 inline-flex items-center gap-2 px-6 py-3 bg-[#1E9A6C] text-white text-xs font-bold rounded-full hover:bg-[#17835B] transition-colors"
         >
           {t(content.cartContinue, content.cartContinueBn)} <ArrowRight className="w-4 h-4" />
         </Link>
@@ -142,7 +142,7 @@ const CartContents: React.FC = () => {
         </div>
         <button
           onClick={clearCart}
-          className="text-xs font-bold text-neutral-400 hover:text-[#D8232A] transition-colors cursor-pointer"
+          className="text-xs font-bold text-neutral-400 hover:text-[#1E9A6C] transition-colors cursor-pointer"
         >
           Clear cart
         </button>
@@ -168,7 +168,7 @@ const CartContents: React.FC = () => {
                     <div className="min-w-0">
                       <Link
                         to={`/products/${item.product.slug}`}
-                        className="text-sm font-bold text-neutral-900 hover:text-[#D8232A] transition-colors line-clamp-2"
+                        className="text-sm font-bold text-neutral-900 hover:text-[#1E9A6C] transition-colors line-clamp-2"
                       >
                         {item.product.name}
                       </Link>
@@ -191,7 +191,7 @@ const CartContents: React.FC = () => {
                     </div>
                     <button
                       onClick={() => removeFromCart(item.cartItemId)}
-                      className="p-1.5 rounded-lg text-neutral-300 hover:text-[#D8232A] hover:bg-red-50 transition-colors cursor-pointer"
+                      className="p-1.5 rounded-lg text-neutral-300 hover:text-[#1E9A6C] hover:bg-red-50 transition-colors cursor-pointer"
                       aria-label={t(content.cartRemoveItem, content.cartRemoveItemBn)}
                     >
                       <Trash2 className="w-4 h-4" />
@@ -226,7 +226,7 @@ const CartContents: React.FC = () => {
           </ul>
           <Link
             to="/products"
-            className="inline-flex items-center gap-1.5 mt-4 text-xs font-bold text-neutral-500 hover:text-[#D8232A] transition-colors"
+            className="inline-flex items-center gap-1.5 mt-4 text-xs font-bold text-neutral-500 hover:text-[#1E9A6C] transition-colors"
           >
             {t(content.cartContinue, content.cartContinueBn)}
           </Link>
@@ -261,7 +261,7 @@ const CartContents: React.FC = () => {
               </div>
               <div className="border-t border-neutral-100 pt-3 flex justify-between">
                 <dt className="font-black text-neutral-900">{t(content.cartTotalShort, content.cartTotalShortBn)}</dt>
-                <dd className="text-base font-black text-[#D8232A]">{formatPrice(cartTotal, currency)}</dd>
+                <dd className="text-base font-black text-[#1E9A6C]">{formatPrice(cartTotal, currency)}</dd>
               </div>
             </dl>
 
@@ -285,7 +285,7 @@ const CartContents: React.FC = () => {
                   onChange={(e) => setCouponInput(e.target.value)}
                   placeholder={t(content.cartCouponPlaceholder, content.cartCouponPlaceholderBn)}
                   aria-label={t(content.cartCouponPlaceholder, content.cartCouponPlaceholderBn)}
-                  className="flex-1 min-w-0 text-xs font-semibold rounded-lg border border-neutral-200 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#D8232A]/30 focus:border-[#D8232A]"
+                  className="flex-1 min-w-0 text-xs font-semibold rounded-lg border border-neutral-200 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#1E9A6C]/30 focus:border-[#1E9A6C]"
                 />
                 <button
                   type="submit"
@@ -303,7 +303,7 @@ const CartContents: React.FC = () => {
 
             <Link
               to="/checkout"
-              className="mt-5 w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-[#D8232A] text-white text-xs font-black rounded-full hover:bg-[#b51c22] transition-colors"
+              className="mt-5 w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-[#1E9A6C] text-white text-xs font-black rounded-full hover:bg-[#17835B] transition-colors"
             >
               {t(content.cartProceedToCheckout, content.cartProceedToCheckoutBn)} <ArrowRight className="w-4 h-4" />
             </Link>

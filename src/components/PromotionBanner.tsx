@@ -48,7 +48,7 @@ export const PromotionBanner: React.FC = () => {
               {/* Banner background — promo image if present, else brand-red gradient */}
               <div
                 aria-hidden="true"
-                className="absolute inset-0 bg-gradient-to-br from-[#D8232A] via-[#c91d24] to-neutral-900"
+                className="absolute inset-0 bg-gradient-to-br from-[#1E9A6C] via-[#c91d24] to-neutral-900"
               />
               {p.image && (
                 <img
@@ -73,7 +73,7 @@ export const PromotionBanner: React.FC = () => {
                   <p className="mt-1 text-sm text-white/85 max-w-md leading-snug">{p.subtitle}</p>
                 )}
                 {p.link && (
-                  <span className="mt-4 inline-flex items-center gap-2 text-xs font-bold text-white bg-white/15 border border-white/25 rounded-full px-4 py-2 backdrop-blur-sm group-hover:bg-white group-hover:text-[#D8232A] transition-colors w-fit">
+                  <span className="mt-4 inline-flex items-center gap-2 text-xs font-bold text-white bg-white/15 border border-white/25 rounded-full px-4 py-2 backdrop-blur-sm group-hover:bg-white group-hover:text-[#1E9A6C] transition-colors w-fit">
                     Shop Now <ArrowRight className="w-3.5 h-3.5" />
                   </span>
                 )}

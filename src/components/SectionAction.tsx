@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from '../lib/router';
-import { ArrowRight } from 'lucide-react';
+import { MoveRight } from 'lucide-react';
 
 /**
  * SectionAction — the one "view all" button used by every home-page section.
@@ -29,18 +29,13 @@ interface SectionActionProps {
   className?: string;
 }
 
-/** Shared pill skin — identical on every section so the page reads as one design. */
+/** Plain text link with an arrow, the usual "View all →" of a shop section. */
 const pillClass =
-  'group inline-flex shrink-0 items-center gap-2.5 rounded-full bg-neutral-900 py-2.5 pl-5 pr-2.5 ' +
-  'text-sm font-bold text-white shadow-lg shadow-neutral-900/10 ring-1 ring-neutral-900/5 ' +
-  'transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#D8232A] hover:shadow-xl ' +
-  'hover:shadow-[#D8232A]/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D8232A]/45';
+  'group inline-flex shrink-0 items-center gap-2 text-xs sm:text-[13px] font-medium uppercase tracking-wide text-brand-500 ' +
+  'underline underline-offset-4 hover:text-brand-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40 rounded';
 
-/** Arrow in its own bubble — fills white and turns brand-red on hover. */
 const arrowBubble = (
-  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-white/15 transition-colors duration-300 group-hover:bg-white">
-    <ArrowRight className="h-3.5 w-3.5 transition-all duration-300 group-hover:translate-x-0.5 group-hover:text-[#D8232A]" />
-  </span>
+  <MoveRight aria-hidden="true" className="h-4 w-5 shrink-0 transition-transform group-hover:translate-x-0.5" />
 );
 
 export const SectionAction: React.FC<SectionActionProps> = ({

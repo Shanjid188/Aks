@@ -32,7 +32,7 @@ const methodAccent = (label: string) => {
   if (/bkash/i.test(label)) return '#D12053';
   if (/nagad/i.test(label)) return '#F26522';
   if (/cash|cod/i.test(label)) return '#15803D';
-  return '#D8232A';
+  return '#1E9A6C';
 };
 
 /** Absolute URL for a social handle — bare handles get https://, WhatsApp gets wa.me. */
@@ -60,7 +60,7 @@ const FooterColumn: React.FC<{
       <h4 className="text-xs font-bold uppercase tracking-wider text-white">
         <Bi en={title} bn={titleBn} />
       </h4>
-      <ul className="mt-3 space-y-2 text-xs text-neutral-400">{children}</ul>
+      <ul className="mt-3 space-y-2 text-xs text-neutral-200">{children}</ul>
     </div>
   );
 };
@@ -179,7 +179,7 @@ export const Footer: React.FC = () => {
   };
 
   return (
-    <footer className="border-t border-neutral-800 bg-neutral-900 text-neutral-300">
+    <footer className="border-t border-white/10 bg-brand-900 text-neutral-200 [&_.opacity-60]:opacity-90">
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         {/* Simple columns — brand block beside four link columns */}
         <div className="grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-12 lg:gap-x-10">
@@ -191,32 +191,32 @@ export const Footer: React.FC = () => {
               className="flex items-center gap-2.5 cursor-pointer"
               aria-label={storeInfo.name}
             >
-              <Logo className="h-9 w-9 rounded-md shrink-0" />
-              <span className="text-xs uppercase font-bold tracking-widest text-neutral-300">
-                {storeInfo.name.toUpperCase()} BANGLADESH
+              <Logo className="h-9 w-9 rounded-[9px] shrink-0" />
+              <span className="text-[17px] font-bold leading-none tracking-[-0.01em] text-white">
+                {storeInfo.name}
               </span>
             </button>
 
-            <p className="text-xs text-neutral-400 leading-relaxed">
+            <p className="text-xs text-neutral-300 leading-relaxed">
               <Bi en={content.footerBrand} bn={content.footerBrandBn} />
             </p>
 
             {/* Footer contact — address, phone, email (Admin → Settings) */}
-            <ul className="space-y-2 text-xs text-neutral-400">
+            <ul className="space-y-2 text-xs text-neutral-200">
               <li className="flex items-start gap-2">
-                <MapPin className="w-3.5 h-3.5 text-[#D8232A] shrink-0 mt-0.5" aria-hidden="true" />
+                <MapPin className="w-3.5 h-3.5 text-brand-300 shrink-0 mt-0.5" aria-hidden="true" />
                 <span>{t(storeInfo.address, storeInfo.addressBn)}</span>
               </li>
               <li>
-                <a href={`tel:${storeInfo.phoneRaw}`} className="flex items-center gap-2 hover:text-white transition-colors">
-                  <Phone className="w-3.5 h-3.5 text-[#D8232A] shrink-0" aria-hidden="true" />
+                <a href={`tel:${storeInfo.phoneRaw}`} className="flex items-center gap-2 hover:text-brand-300 transition-colors">
+                  <Phone className="w-3.5 h-3.5 text-brand-300 shrink-0" aria-hidden="true" />
                   <span>{storeInfo.phone}</span>
                 </a>
               </li>
               {storeInfo.email && (
                 <li>
-                  <a href={`mailto:${storeInfo.email}`} className="flex items-center gap-2 hover:text-white transition-colors">
-                    <Mail className="w-3.5 h-3.5 text-[#D8232A] shrink-0" aria-hidden="true" />
+                  <a href={`mailto:${storeInfo.email}`} className="flex items-center gap-2 hover:text-brand-300 transition-colors">
+                    <Mail className="w-3.5 h-3.5 text-brand-300 shrink-0" aria-hidden="true" />
                     <span>{storeInfo.email}</span>
                   </a>
                 </li>
@@ -234,7 +234,7 @@ export const Footer: React.FC = () => {
                       rel="noreferrer"
                       title={s.label}
                       aria-label={s.label}
-                      className="flex h-8 w-8 items-center justify-center rounded-full bg-neutral-800 text-neutral-400 transition-colors hover:bg-[#D8232A] hover:text-white"
+                      className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-neutral-200 transition-colors hover:bg-brand-500 hover:text-white"
                     >
                       <s.icon className="h-3.5 w-3.5" aria-hidden="true" />
                     </a>
@@ -255,12 +255,12 @@ export const Footer: React.FC = () => {
                   onChange={(e) => setNewsletterEmail(e.target.value)}
                   placeholder={t(content.footerNewsletterPlaceholder, content.footerNewsletterPlaceholderBn)}
                   required
-                  className="min-w-0 flex-1 rounded-lg border border-neutral-700 bg-neutral-800 px-3 py-2 text-xs text-white outline-none transition-colors focus:border-[#D8232A]"
+                  className="min-w-0 flex-1 rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-xs text-white placeholder:text-neutral-400 outline-none transition-colors focus:border-brand-300"
                 />
                 <button
                   type="submit"
                   disabled={newsletterState === 'sending'}
-                  className="shrink-0 cursor-pointer rounded-lg bg-[#D8232A] px-3.5 py-2 text-xs font-bold text-white transition-colors hover:bg-[#b51c22] disabled:cursor-not-allowed disabled:opacity-60"
+                  className="shrink-0 cursor-pointer rounded-lg bg-brand-500 px-3.5 py-2 text-xs font-bold text-white transition-colors hover:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   <Bi en={content.footerNewsletterCta} bn={content.footerNewsletterCtaBn} />
                 </button>
@@ -279,7 +279,7 @@ export const Footer: React.FC = () => {
               <li key={p.slug}>
                 <button
                   onClick={() => navigate('/' + p.slug)}
-                  className="py-2 hover:text-white transition-colors cursor-pointer text-left"
+                  className="py-2 hover:text-brand-300 transition-colors cursor-pointer text-left"
                 >
                   <Bi en={p.title} bn={p.titleBn || p.title} />
                 </button>
@@ -291,13 +291,13 @@ export const Footer: React.FC = () => {
           <FooterColumn title={content.footerDivisionsHeading} titleBn={content.footerDivisionsHeadingBn}>
             {categories.map((c) => (
               <li key={c.id}>
-                <button onClick={() => handleCategoryClick(c.slug as CategoryType)} className="py-2 hover:text-white transition-colors cursor-pointer">
+                <button onClick={() => handleCategoryClick(c.slug as CategoryType)} className="py-2 hover:text-brand-300 transition-colors cursor-pointer">
                   {c.name}
                 </button>
               </li>
             ))}
             <li>
-              <button onClick={() => handleCategoryClick('all')} className="py-2 hover:text-white transition-colors cursor-pointer">
+              <button onClick={() => handleCategoryClick('all')} className="py-2 hover:text-brand-300 transition-colors cursor-pointer">
                 <Bi en={content.headerAllDepartments} bn={content.headerAllDepartmentsBn} />
               </button>
             </li>
@@ -306,12 +306,12 @@ export const Footer: React.FC = () => {
           {/* Support — help links, reference: "Support" column */}
           <FooterColumn title={content.footerCareHeading} titleBn={content.footerCareHeadingBn}>
             <li>
-              <button onClick={() => navigate('/track-order')} className="py-2 hover:text-white transition-colors cursor-pointer">
+              <button onClick={() => navigate('/track-order')} className="py-2 hover:text-brand-300 transition-colors cursor-pointer">
                 <Bi en={content.footerTrack} bn={content.footerTrackBn} />
               </button>
             </li>
             <li>
-              <button onClick={() => setIsSizeGuideOpen(true)} className="py-2 hover:text-white transition-colors cursor-pointer">
+              <button onClick={() => setIsSizeGuideOpen(true)} className="py-2 hover:text-brand-300 transition-colors cursor-pointer">
                 <Bi en={content.footerGuides} bn={content.footerGuidesBn} />
               </button>
             </li>
@@ -327,7 +327,7 @@ export const Footer: React.FC = () => {
               <li key={p.slug}>
                 <button
                   onClick={() => navigate('/' + p.slug)}
-                  className="py-2 hover:text-white transition-colors cursor-pointer text-left"
+                  className="py-2 hover:text-brand-300 transition-colors cursor-pointer text-left"
                 >
                   <Bi en={p.title} bn={p.titleBn || p.title} />
                 </button>
@@ -337,7 +337,7 @@ export const Footer: React.FC = () => {
         </div>
 
         {/* Footer bottom — copyright and the payments we accept (reference: footer-bottom) */}
-        <div className="mt-8 flex flex-col items-center justify-between gap-4 border-t border-neutral-800 pt-5 text-xs text-neutral-500 sm:flex-row">
+        <div className="mt-8 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-5 text-xs text-neutral-200 sm:flex-row">
           <div className="flex items-center gap-2">
             <span>
               {t(
@@ -357,7 +357,7 @@ export const Footer: React.FC = () => {
               <button
                 type="button"
                 onClick={openConsentSettings}
-                className="underline-offset-2 hover:text-neutral-300 hover:underline cursor-pointer"
+                className="underline-offset-2 hover:text-brand-300 hover:underline cursor-pointer"
               >
                 · Cookie settings
               </button>
@@ -367,7 +367,7 @@ export const Footer: React.FC = () => {
           {/* Pay with — self-drawn brand badges plus the live methods the
               merchant actually offers (Admin → Settings). */}
           <div className="flex flex-wrap items-center justify-center gap-2">
-            <span className="mr-1 text-[10px] font-bold uppercase tracking-[0.14em] text-neutral-500">
+            <span className="mr-1 text-[10px] font-bold uppercase tracking-[0.14em] text-neutral-300">
               <Bi en={content.footerPaymentsLabel} bn={content.footerPaymentsLabelBn} />
             </span>
 

@@ -24,7 +24,7 @@ const SideBannerTile: React.FC<{ tile: SideBanner; className?: string }> = ({ ti
   // image. The bundled promo tiles carry copy and get the overlay treatment.
   const hasCopy = Boolean(tile.eyebrow || tile.title || tile.subtitle);
   const Icon = hasCopy && tile.icon ? ICONS[tile.icon] : null;
-  const accent = tile.accentColor || '#D8232A';
+  const accent = tile.accentColor || '#1E9A6C';
 
   const classes = [
     'group relative flex min-h-[150px] overflow-hidden rounded-2xl shadow-md shadow-neutral-900/10 ring-1 ring-black/5',
@@ -89,7 +89,7 @@ const SideBannerTile: React.FC<{ tile: SideBanner; className?: string }> = ({ ti
                 </p>
               )}
               {clickable && (
-                <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-[10px] font-black uppercase tracking-wide text-neutral-900 transition-colors group-hover:bg-[#D8232A] group-hover:text-white sm:text-[11px]">
+                <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-[10px] font-black uppercase tracking-wide text-neutral-900 transition-colors group-hover:bg-[#1E9A6C] group-hover:text-white sm:text-[11px]">
                   {t('Shop now', 'এখনই কিনুন')}
                   <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
                 </span>

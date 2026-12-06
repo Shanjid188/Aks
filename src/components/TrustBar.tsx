@@ -92,7 +92,7 @@ export const TrustBar: React.FC = () => {
               } ${idx < 2 ? 'border-b border-neutral-800/50 pb-3 lg:border-b-0 lg:pb-0' : ''}`}
             >
               {/* Icon container — soft rounded with brand tint */}
-              <span className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#D8232A]/15 to-[#D8232A]/5 text-[#D8232A] ring-1 ring-[#D8232A]/10 transition-all duration-300 group-hover:from-[#D8232A] group-hover:to-[#D8232A] group-hover:text-white group-hover:ring-[#D8232A]/30 group-hover:shadow-lg group-hover:shadow-[#D8232A]/20">
+              <span className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#1E9A6C]/15 to-[#1E9A6C]/5 text-[#1E9A6C] ring-1 ring-[#1E9A6C]/10 transition-all duration-300 group-hover:from-[#1E9A6C] group-hover:to-[#1E9A6C] group-hover:text-white group-hover:ring-[#1E9A6C]/30 group-hover:shadow-lg group-hover:shadow-[#1E9A6C]/20">
                 {item.icon}
               </span>
 

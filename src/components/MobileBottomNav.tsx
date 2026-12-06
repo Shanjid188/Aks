@@ -134,8 +134,8 @@ export const MobileBottomNav: React.FC = () => {
   const isHomeTab = (path === '/' || path === '') && !isMobileMenuOpen && !isAccountOpen;
 
   const tabCls = (active: boolean) =>
-    `relative flex min-h-[56px] min-w-0 flex-1 cursor-pointer flex-col items-center justify-center gap-0.5 px-1 pt-2 pb-1.5 text-[10px] font-semibold leading-none transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#D8232A] ${
-      active ? 'text-[#D8232A]' : 'text-neutral-500 active:text-neutral-900'
+    `relative flex min-h-[56px] min-w-0 flex-1 cursor-pointer flex-col items-center justify-center gap-0.5 px-1 pt-2 pb-1.5 text-[10px] font-semibold leading-none transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white ${
+      active ? 'text-white' : 'text-white/80 active:text-white'
     }`;
 
   const accountTitle = t(content.mobileNavAccount, content.mobileNavAccountBn);
@@ -204,7 +204,7 @@ export const MobileBottomNav: React.FC = () => {
                     {sheetTile(row)}
                     {label}
                     {row.key === 'wishlist' && wishlist.length > 0 && (
-                      <span className="ml-auto rounded-full bg-red-50 px-2 py-0.5 text-xs font-bold text-[#D8232A]">
+                      <span className="ml-auto rounded-full bg-brand-50 px-2 py-0.5 text-xs font-bold text-[#1E9A6C]">
                         {wishlist.length > 99 ? '99+' : wishlist.length}
                       </span>
                     )}
@@ -219,7 +219,7 @@ export const MobileBottomNav: React.FC = () => {
       {/* The bar itself — fixed, scroll-independent, mobile/tablet only. */}
       <nav
         aria-label={t('Mobile navigation', 'মোবাইল নেভিগেশন')}
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-neutral-200/80 bg-white/95 shadow-[0_-8px_24px_-12px_rgba(15,23,42,0.25)] backdrop-blur-md lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 bg-brand-500 shadow-[0_-8px_24px_-12px_rgba(15,23,42,0.25)] lg:hidden"
       >
         <div className="flex items-stretch">
           <a
@@ -234,7 +234,7 @@ export const MobileBottomNav: React.FC = () => {
           >
             <Home className="h-[22px] w-[22px]" aria-hidden="true" />
             <span className="truncate">{t(content.mobileNavHome, content.mobileNavHomeBn)}</span>
-            {isHomeTab && <span aria-hidden="true" className="mt-1 h-1 w-1 rounded-full bg-[#D8232A]" />}
+            {isHomeTab && <span aria-hidden="true" className="mt-1 h-1 w-1 rounded-full bg-white" />}
           </a>
 
           <button
@@ -250,7 +250,7 @@ export const MobileBottomNav: React.FC = () => {
               <LayoutGrid className="h-[22px] w-[22px]" aria-hidden="true" />
             )}
             <span className="truncate">{t(content.mobileNavMenu, content.mobileNavMenuBn)}</span>
-            {isMobileMenuOpen && <span aria-hidden="true" className="mt-1 h-1 w-1 rounded-full bg-[#D8232A]" />}
+            {isMobileMenuOpen && <span aria-hidden="true" className="mt-1 h-1 w-1 rounded-full bg-white" />}
           </button>
 
           <button
@@ -266,7 +266,7 @@ export const MobileBottomNav: React.FC = () => {
             <span className="relative" aria-hidden="true">
               <ShoppingBag className="h-[22px] w-[22px]" aria-hidden="true" />
               {totalCartCount > 0 && (
-                <span className="absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#D8232A] px-0.5 text-[10px] font-black leading-none text-white ring-2 ring-white">
+                <span className="absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-white px-0.5 text-[10px] font-black leading-none text-brand-600 ring-2 ring-brand-500">
                   {totalCartCount > 99 ? '99+' : totalCartCount}
                 </span>
               )}
@@ -293,7 +293,7 @@ export const MobileBottomNav: React.FC = () => {
           >
             <User className="h-[22px] w-[22px]" aria-hidden="true" />
             <span className="truncate">{t(content.mobileNavAccount, content.mobileNavAccountBn)}</span>
-            {isAccountOpen && <span aria-hidden="true" className="mt-1 h-1 w-1 rounded-full bg-[#D8232A]" />}
+            {isAccountOpen && <span aria-hidden="true" className="mt-1 h-1 w-1 rounded-full bg-white" />}
           </button>
         </div>
         {/* Home-indicator padding inside the bar so its background extends. */}

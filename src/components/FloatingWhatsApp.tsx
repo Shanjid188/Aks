@@ -56,12 +56,12 @@ export const FloatingWhatsApp: React.FC = () => {
       // ≥1280 root-size bump; at the right edge it stays clear of the centred
       // iOS home indicator) and thumb-reachable, while ToastContainer's right-24
       // keeps the toast stack LEFT of this rail instead of covering it.
-      className="fixed bottom-[calc(76px_+_env(safe-area-inset-bottom))] right-3 z-40 flex h-[35px] w-[35px] items-center justify-center rounded-full bg-[#D8232A] text-white shadow-[0_8px_24px_-6px_rgba(216,35,42,0.65)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#B81E24] hover:shadow-[0_14px_32px_-8px_rgba(216,35,42,0.7)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D8232A] focus-visible:ring-offset-2 motion-reduce:transform-none sm:bottom-[calc(76px_+_env(safe-area-inset-bottom))] sm:right-4 sm:h-[46px] sm:w-[46px] lg:bottom-[calc(20px_+_env(safe-area-inset-bottom))]"
+      className="fixed bottom-[calc(76px_+_env(safe-area-inset-bottom))] right-3 z-40 flex h-[35px] w-[35px] items-center justify-center rounded-full bg-[#1E9A6C] text-white shadow-[0_8px_24px_-6px_rgba(30,154,108,0.65)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#17835B] hover:shadow-[0_14px_32px_-8px_rgba(30,154,108,0.7)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E9A6C] focus-visible:ring-offset-2 motion-reduce:transform-none sm:bottom-[calc(76px_+_env(safe-area-inset-bottom))] sm:right-4 sm:h-[46px] sm:w-[46px] lg:bottom-[calc(20px_+_env(safe-area-inset-bottom))]"
     >
       {/* Subtle ping so first-time shoppers notice the help channel. */}
       <span
         aria-hidden="true"
-        className="absolute inset-0 animate-ping rounded-full bg-[#D8232A] opacity-20 motion-reduce:animate-none"
+        className="absolute inset-0 animate-ping rounded-full bg-[#1E9A6C] opacity-20 motion-reduce:animate-none"
       />
       {/* Official WhatsApp glyph (Simple Icons) — MessageCircle looks generic,
           this reads as WhatsApp instantly on every device. */}

@@ -38,6 +38,15 @@ export const DEFAULT_CHECKOUT_CONFIG: CheckoutConfig = {
   ],
 };
 
+/**
+ * Bangla text that went through a non-UTF-8 path is stored as "?????".
+ * Treat that as missing, and fall back to the built-in name for that zone.
+ */
+function cleanBangla(raw: unknown, fallback = ''): string {
+  const s = String(raw ?? '').trim();
+  return !s || /^[?\s�]+$/.test(s) ? fallback : s;
+}
+
 function parseZones(value: unknown): ShippingZone[] {
   if (!Array.isArray(value)) return DEFAULT_CHECKOUT_CONFIG.zones;
   const zones = value
@@ -46,7 +55,8 @@ function parseZones(value: unknown): ShippingZone[] {
       const id = String(r.id ?? '').trim();
       const fee = Number(r.fee);
       if (!id || !Number.isFinite(fee) || fee < 0) return null;
-      return { id, label: String(r.label ?? id), labelBn: String(r.labelBn ?? ''), fee } as ShippingZone;
+      const builtIn = DEFAULT_CHECKOUT_CONFIG.zones.find((z) => z.id === id)?.labelBn;
+      return { id, label: String(r.label ?? id), labelBn: cleanBangla(r.labelBn, builtIn), fee } as ShippingZone;
     })
     .filter((z): z is ShippingZone => z !== null);
   return zones.length > 0 ? zones : DEFAULT_CHECKOUT_CONFIG.zones;
@@ -62,7 +72,7 @@ function parsePaymentMethods(value: unknown): PaymentMethodOption[] {
       return {
         id,
         label: String(r.label ?? id),
-        labelBn: String(r.labelBn ?? ''),
+        labelBn: cleanBangla(r.labelBn, DEFAULT_CHECKOUT_CONFIG.paymentMethods.find((m) => m.id === id)?.labelBn),
         manual: Boolean(r.manual),
         instructions: String(r.instructions ?? ''),
       } as PaymentMethodOption;

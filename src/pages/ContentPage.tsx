@@ -39,7 +39,7 @@ function renderBody(body: string): React.ReactNode[] {
           <ul key={i} className="space-y-2">
             {lines.map((l, j) => (
               <li key={j} className="flex gap-2.5 text-sm sm:text-base leading-relaxed text-neutral-600">
-                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#D8232A]/70" />
+                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#1E9A6C]/70" />
                 <span>{l.slice(2)}</span>
               </li>
             ))}
@@ -94,7 +94,7 @@ export const ContentPage: React.FC = () => {
   if (page === undefined) {
     return (
       <div className="min-h-[50vh] flex items-center justify-center">
-        <span className="h-6 w-6 animate-spin rounded-full border-2 border-neutral-300 border-t-[#D8232A]" />
+        <span className="h-6 w-6 animate-spin rounded-full border-2 border-neutral-300 border-t-[#1E9A6C]" />
       </div>
     );
   }
@@ -114,7 +114,7 @@ export const ContentPage: React.FC = () => {
           </p>
           <button
             onClick={() => navigate('/')}
-            className="mt-6 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#D8232A] text-white text-sm font-bold hover:bg-[#B91C1C] transition-colors cursor-pointer"
+            className="mt-6 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#1E9A6C] text-white text-sm font-bold hover:bg-[#17835B] transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" /> {t('Back to home', 'হোমে ফিরে যান')}
           </button>
@@ -128,14 +128,14 @@ export const ContentPage: React.FC = () => {
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
         <button
           onClick={() => navigate('/')}
-          className="inline-flex items-center gap-2 text-xs font-bold text-neutral-500 hover:text-[#D8232A] transition-colors cursor-pointer"
+          className="inline-flex items-center gap-2 text-xs font-bold text-neutral-500 hover:text-[#1E9A6C] transition-colors cursor-pointer"
         >
           <ArrowLeft className="w-3.5 h-3.5" /> {t('Home', 'হোম')}
         </button>
 
         <article className="mt-4 bg-white rounded-2xl border border-neutral-200 p-6 sm:p-10">
           <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-neutral-900">{title}</h1>
-          <div className="mt-2.5 h-1 w-16 rounded-full bg-[#D8232A]/70" />
+          <div className="mt-2.5 h-1 w-16 rounded-full bg-[#1E9A6C]/70" />
           <div className="mt-6 space-y-4">{renderBody(body)}</div>
           {/* Admin → Content Pages → “Show contact form” */}
           {page.contactForm && <ContactForm pageSlug={page.slug} />}

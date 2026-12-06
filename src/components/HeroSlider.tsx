@@ -267,7 +267,7 @@ export const HeroSlider: React.FC = () => {
                 <span
                   aria-hidden="true"
                   className={`h-2 rounded-full transition-all block ${
-                    currentSlide === idx ? 'w-8 bg-[#D8232A]' : 'w-2 bg-white/40 hover:bg-white/70'
+                    currentSlide === idx ? 'w-8 bg-[#1E9A6C]' : 'w-2 bg-white/40 hover:bg-white/70'
                   }`}
                 />
               </button>
@@ -279,7 +279,7 @@ export const HeroSlider: React.FC = () => {
         <HeroSideBanners />
 
         {/* Trust strip — a rounded band right under the hero row, full row width */}
-        <div className="rounded-2xl bg-neutral-950 px-4 sm:px-6 py-3.5 text-neutral-300 shadow-lg shadow-neutral-900/5 xl:col-span-2">
+        <div className="rounded-2xl bg-brand-800 px-4 sm:px-6 py-3.5 text-neutral-200 shadow-lg shadow-neutral-900/5 xl:col-span-2">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-xs font-medium">
             {FEATURE_STRIP.map((f, i) => (
               <div key={f} className="flex items-center gap-2.5">
