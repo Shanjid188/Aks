@@ -79,7 +79,7 @@ export function ConsentBanner() {
         type="checkbox"
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
-        className="mt-0.5 h-4 w-4 accent-[#D8232A]"
+        className="mt-0.5 h-4 w-4 accent-[#1E9A6C]"
       />
       <span>
         <span className="block text-xs font-bold text-neutral-900">{label}</span>
@@ -149,7 +149,7 @@ export function ConsentBanner() {
         <button
           type="button"
           onClick={() => decide({ analytics: true, marketing: true })}
-          className="rounded-full bg-[#D8232A] px-4 py-2 text-xs font-black text-white hover:bg-[#b51c22] cursor-pointer"
+          className="rounded-full bg-[#1E9A6C] px-4 py-2 text-xs font-black text-white hover:bg-[#17835B] cursor-pointer"
         >
           Accept all
         </button>

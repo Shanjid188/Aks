@@ -8,8 +8,6 @@ import {
   Search,
   ShoppingBag,
   Heart,
-  Sparkles,
-  Truck,
   RotateCcw,
   SlidersHorizontal,
   Menu,
@@ -29,14 +27,6 @@ import { Link, navigate } from '../lib/router';
 import { useLanguage } from '../context/LanguageContext';
 import { useLocalized } from './Localized';
 import { trackSearch } from '../lib/tracking';
-
-/** Icon cycle for the announcement ticker — DB announcements carry no icon,
- *  so the header rotates through a small curated set. */
-const ANNOUNCEMENT_ICONS = [
-  <Truck className="w-3.5 h-3.5" key="truck" />,
-  <Sparkles className="w-3.5 h-3.5" key="sparkles" />,
-  <ShieldCheck className="w-3.5 h-3.5" key="shield" />,
-];
 
 
 export const Header: React.FC = () => {
@@ -179,31 +169,15 @@ export const Header: React.FC = () => {
 
   return (
     <>
-      <header>
-        {/* Top Utility Announcement Bar */}
-        <div className="bg-neutral-900 text-white text-[10px] py-0.5 px-4 border-b border-neutral-800/50">
-          <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-1">
-            {/* Scrolling ticker — every message follows the previous one, side to side */}
-            <div className="flex-1 min-w-0 overflow-hidden">
-              <div
-                key={language}
-                className="marquee-track flex w-max items-center gap-10 pr-10 font-medium tracking-wide"
-                style={{ animationDuration: `${Math.max(announcements.length * 5, 15)}s` }}
-              >
-                {[...announcements, ...announcements].map((a, i) => (
-                  <span key={i} className="flex items-center gap-2 whitespace-nowrap">
-                    <span className="inline-flex items-center justify-center p-0.5 rounded bg-[#D8232A] text-white text-[10px]">
-                      {ANNOUNCEMENT_ICONS[i % ANNOUNCEMENT_ICONS.length]}
-                    </span>
-                    <span className="text-neutral-200">
-                      {language === 'bn' && a.textBn ? a.textBn : a.text}
-                    </span>
-                  </span>
-                ))}
-              </div>
-            </div>
+      <header className="bg-white">
+        {/* Top announcement bar — one short, static line (Admin → Announcements). */}
+        {announcements[0] && (
+          <div className="bg-brand-900 px-4 py-1.5 text-center text-xs text-neutral-100">
+            <p className="mx-auto max-w-7xl truncate">
+              {language === 'bn' && announcements[0].textBn ? announcements[0].textBn : announcements[0].text}
+            </p>
           </div>
-        </div>
+        )}
 
         {/* Main Brand Bar (logo + search + actions) */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5">
@@ -217,45 +191,32 @@ export const Header: React.FC = () => {
               {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
             </button>
 
-            {/* AKS Mart brand mark → home. Premium lockup: the photographic logo
-                sits in a brand-gradient tile with a soft halo, beside a two-tone
-                wordmark (dark "AKS" + brand-red "MART", matching the invoices)
-                and a wide-tracked tagline. */}
+            {/* AKS Mart brand mark → home. Simple lockup: logo tile, title-case
+                wordmark with "Mart" in the brand colour, and a quiet tagline. */}
             <Link
               to="/"
               onClick={() => {
                 setActiveProductPage(null);
                 setFilters((prev) => ({ ...prev, category: 'all', subcategory: 'All', searchQuery: '', brand: [] }));
               }}
-              className="flex items-center gap-2.5 sm:gap-3 cursor-pointer group select-none"
+              className="flex items-center gap-2.5 sm:gap-3 cursor-pointer select-none"
             >
-              <span className="relative shrink-0">
-                {/* soft brand halo — fades in on hover */}
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -inset-1 rounded-2xl bg-[#D8232A]/25 opacity-0 blur-md transition-opacity duration-300 group-hover:opacity-100"
-                />
-                {/* gradient ring keeps the photographic JPG logo crisp and intentional */}
-                <span className="relative flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-[#D8232A] via-[#B91C1C] to-[#7F1D1D] p-[2px] shadow-[0_4px_14px_-6px_rgba(216,35,42,0.6)] transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:scale-[1.03]">
-                  <Logo className="h-full w-full rounded-[14px] bg-white object-cover" />
-                </span>
+              <span className="flex h-10 w-10 shrink-0 overflow-hidden rounded-[10px] shadow-sm ring-1 ring-black/5">
+                <Logo className="h-full w-full bg-white object-cover" />
               </span>
-              {/* Wordmark: the store NAME sits beside the logo at every width —
-                it used to be hidden below `sm`, which left phones showing a bare
-                logo with no idea what the shop was called. */}
+              {/* Wordmark shows at every width so phones still see the shop name. */}
             <div className="flex min-w-0 flex-col justify-center">
-              <span className="truncate text-[13px] font-extrabold uppercase leading-none tracking-[0.13em] text-neutral-900 sm:text-[15px]">
-                AKS{' '}
-                <span className="text-[#D8232A] transition-colors duration-300 group-hover:text-[#B91C1C]">MART</span>
+              <span className="truncate text-[17px] font-bold leading-none tracking-[-0.01em] text-neutral-900 sm:text-[19px]">
+                AKS <span className="text-brand-500">Mart</span>
               </span>
-              <span className="mt-1 hidden text-[9px] font-semibold uppercase leading-none tracking-[0.18em] text-neutral-400 transition-colors duration-300 md:block group-hover:text-neutral-500">
-                One Mart. Many Choices.
+              <span className="mt-1.5 hidden text-[11px] font-medium leading-none text-neutral-500 md:block">
+                One mart. Many choices.
               </span>
             </div>
             </Link>
 
             {/* Smart Live Search Bar */}
-            <div ref={searchRef} className="relative flex-1 max-w-lg hidden md:block">
+            <div ref={searchRef} className="relative flex-1 max-w-2xl hidden md:block">
               <form onSubmit={handleSearchSubmit} className="relative">
                 <input
                   ref={desktopSearchRef}
@@ -264,23 +225,23 @@ export const Header: React.FC = () => {
                   onChange={(e) => setSearchQuery(e.target.value)}
                   onFocus={() => setIsSearchFocused(true)}
                   placeholder={t(content.headerSearchPlaceholder, content.headerSearchPlaceholderBn)}
-                  className="w-full pl-10 pr-24 py-2.5 bg-white hover:bg-neutral-50 focus:bg-white text-sm text-neutral-900 placeholder:text-neutral-400 rounded-xl border-2 border-neutral-200 focus:border-[#D8232A] focus:ring-2 focus:ring-[#D8232A]/20 transition-all outline-none leading-none"
+                  className="w-full h-11 pl-4 pr-28 bg-white text-sm text-neutral-900 placeholder:text-neutral-500 rounded-lg border-2 border-brand-500 shadow-sm focus:ring-4 focus:ring-brand-500/15 transition-shadow outline-none leading-none"
                 />
-                <Search className="w-4 h-4 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 {searchQuery && (
                   <button
                     type="button"
                     onClick={() => setSearchQuery('')}
-                    className="absolute right-20 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-700 text-xs p-1 leading-none"
+                    className="absolute right-[4.5rem] top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-700 text-xs p-1 leading-none"
                   >
                     Clear
                   </button>
                 )}
                 <button
                   type="submit"
-                  className="absolute right-1.5 top-1/2 -translate-y-1/2 bg-[#D8232A] text-white px-4 py-2 rounded-lg text-xs font-bold hover:bg-[#b51c22] transition-colors"
+                  aria-label="Search"
+                  className="absolute right-0 top-0 flex h-full w-16 items-center justify-center rounded-r-lg bg-brand-500 text-white hover:bg-brand-600 transition-colors"
                 >
-                  Search
+                  <Search className="w-5 h-5" />
                 </button>
               </form>
 
@@ -301,7 +262,7 @@ export const Header: React.FC = () => {
                           </span>
                           <button
                             onClick={handleSearchSubmit}
-                            className="text-xs font-semibold text-[#D8232A] hover:underline flex items-center gap-1"
+                            className="text-xs font-semibold text-[#1E9A6C] hover:underline flex items-center gap-1"
                           >
                             View all matches <ArrowRight className="w-3 h-3" />
                           </button>
@@ -332,7 +293,7 @@ export const Header: React.FC = () => {
                                     {product.name}
                                   </p>
                                   <div className="flex items-center gap-2 mt-0.5">
-                                    <span className="text-xs font-bold text-[#D8232A]">
+                                    <span className="text-xs font-bold text-[#1E9A6C]">
                                       {formatPrice(product.price, currency)}
                                     </span>
                                     {product.originalPrice && (
@@ -368,7 +329,7 @@ export const Header: React.FC = () => {
                                   setFilters((prev) => ({ ...prev, searchQuery: kw, category: 'all', subcategory: 'All' }));
                                   setIsSearchFocused(false);
                                 }}
-                                className="text-xs bg-neutral-100 hover:bg-[#D8232A]/10 hover:text-[#D8232A] text-neutral-700 px-3 py-1.5 rounded-full font-medium transition-colors"
+                                className="text-xs bg-neutral-100 hover:bg-[#1E9A6C]/10 hover:text-[#1E9A6C] text-neutral-700 px-3 py-1.5 rounded-full font-medium transition-colors"
                               >
                                 {kw}
                               </button>
@@ -386,7 +347,7 @@ export const Header: React.FC = () => {
                               setIsSizeGuideOpen(true);
                               setIsSearchFocused(false);
                             }}
-                            className="text-[#D8232A] font-semibold hover:underline"
+                            className="text-[#1E9A6C] font-semibold hover:underline"
                           >
                             Size Chart &amp; Fit Guide
                           </button>
@@ -448,7 +409,7 @@ export const Header: React.FC = () => {
                   <span className="text-[10px] font-semibold leading-none">Wishlist</span>
                 </span>
                 {wishlist.length > 0 && (
-                  <span className="absolute top-1 right-1 w-4 h-4 bg-[#D8232A] text-white rounded-full text-[10px] font-bold flex items-center justify-center animate-scale">
+                  <span className="absolute top-1 right-1 w-4 h-4 bg-accent-300 text-accent-ink rounded-full text-[10px] font-bold flex items-center justify-center animate-scale">
                     {wishlist.length}
                   </span>
                 )}
@@ -460,24 +421,17 @@ export const Header: React.FC = () => {
                 data-header-cart=""
                 onClick={() => setIsCartDrawerOpen(true)}
                 aria-label={`Open shopping bag${totalCartCount > 0 ? `, ${totalCartCount} item${totalCartCount === 1 ? '' : 's'}` : ''}`}
-                className="hidden lg:flex items-center gap-2 bg-[#D8232A] hover:bg-[#b51c22] text-white pl-3.5 pr-4 py-2 rounded-xl shadow-sm hover:shadow-md transition-all cursor-pointer group"
+                className="relative hidden lg:flex flex-col items-center gap-0.5 p-2.5 rounded-lg text-neutral-700 hover:bg-neutral-100 transition-colors cursor-pointer"
               >
-                <div className="relative">
-                  <ShoppingBag className="w-5 h-5 group-hover:rotate-6 transition-transform" />
-                  {totalCartCount > 0 && (
-                    <span className="absolute -top-2 -right-2 bg-neutral-900 text-white text-[10px] font-black rounded-full w-4 h-4 flex items-center justify-center border-2 border-white">
-                      {totalCartCount}
-                    </span>
-                  )}
-                </div>
-                {/* Price label hides on very narrow phones so the row always fits;
-                    the bag icon + count badge above stay visible and functional. */}
-                <div className="hidden min-[400px]:flex flex-col text-left leading-none">
-                  <span className="text-[10px] font-medium text-red-100 uppercase tracking-tight">Bag</span>
-                  <span className="text-xs font-extrabold tracking-tight mt-0.5">
-                    {formatPrice(cartSubtotal, currency)}
+                <ShoppingBag className="w-5 h-5" />
+                <span className="text-[10px] font-semibold leading-none whitespace-nowrap">
+                  {t('Cart', 'কার্ট')} · {formatPrice(cartSubtotal, currency)}
+                </span>
+                {totalCartCount > 0 && (
+                  <span className="absolute top-1 right-1 w-4 h-4 bg-accent-300 text-accent-ink rounded-full text-[10px] font-bold flex items-center justify-center">
+                    {totalCartCount}
                   </span>
-                </div>
+                )}
               </button>
             </div>
           </div>
@@ -491,14 +445,14 @@ export const Header: React.FC = () => {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={t(content.headerSearchPlaceholderMobile, content.headerSearchPlaceholderMobileBn)}
-                className="w-full pl-10 pr-20 py-2.5 bg-neutral-100 text-xs rounded-xl border border-neutral-200 outline-none focus:border-[#D8232A]"
+                className="w-full h-11 pl-4 pr-14 bg-white text-sm rounded-lg border-2 border-brand-500 shadow-sm outline-none focus:ring-4 focus:ring-brand-500/15"
               />
-              <Search className="w-4 h-4 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <button
                 type="submit"
-                className="absolute right-1.5 top-1/2 -translate-y-1/2 bg-[#D8232A] text-white px-3 py-1.5 rounded-lg text-[11px] font-semibold"
+                aria-label="Search"
+                className="absolute right-0 top-0 flex h-full w-12 items-center justify-center rounded-r-lg bg-brand-500 text-white"
               >
-                Go
+                <Search className="w-5 h-5" />
               </button>
             </form>
           </div>
@@ -534,7 +488,7 @@ export const Header: React.FC = () => {
                     setFilters((prev) => ({ ...prev, onSaleOnly: true }));
                     setIsMobileMenuOpen(false);
                   }}
-                  className="text-left font-bold text-sm py-2 px-3 rounded-lg bg-red-50 text-[#D8232A]"
+                  className="text-left font-bold text-sm py-2 px-3 rounded-lg bg-brand-50 text-[#1E9A6C]"
                 >
                   {t(content.headerSaleChipShort, content.headerSaleChipShortBn)}
                 </button>
@@ -549,7 +503,7 @@ export const Header: React.FC = () => {
                     <button
                       key={cat.id}
                       onClick={() => handleSelectBrand(cat.brand)}
-                      className="text-xs font-medium bg-neutral-100 hover:bg-[#D8232A] hover:text-white px-2.5 py-1 rounded-full text-neutral-800 transition-colors"
+                      className="text-xs font-medium bg-neutral-100 hover:bg-[#1E9A6C] hover:text-white px-2.5 py-1 rounded-full text-neutral-800 transition-colors"
                     >
                       {cat.name}
                     </button>
@@ -584,17 +538,18 @@ export const Header: React.FC = () => {
         </AnimatePresence>
       </header>
 
-      {/* Main Department Navigation & Mega Menu — the category strip is the only
-          sticky part: it pins to the top while the header scrolls away. */}
-      <nav className="sticky top-0 z-40 bg-white border-t border-neutral-100 border-b border-neutral-200/80 shadow-xs hidden lg:block">
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <ul className="flex items-center gap-1 text-sm font-semibold text-neutral-800">
-            {/* All Products (clears the division filter) */}
+      {/* Category bar — solid green band under the white logo/search row, so the
+          two read as separate layers; the only sticky part of the header. */}
+      <nav className="sticky top-0 z-40 bg-brand-600 shadow-md hidden lg:block">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <ul className="flex items-center gap-0.5 whitespace-nowrap text-[13px] font-semibold text-white/90 xl:gap-1 xl:text-sm">
             <li>
               <button
                 onClick={() => handleSelectCategory('all', 'All')}
-                className={`px-3 py-2 hover:text-[#D8232A] transition-colors flex items-center gap-1 cursor-pointer ${
-                  filters.category === 'all' && filters.subcategory === 'All' ? 'text-[#D8232A] border-b-2 border-[#D8232A]' : ''
+                className={`px-2.5 xl:px-3.5 py-2 transition-colors cursor-pointer hover:bg-white/10 hover:text-white ${
+                  filters.category === 'all' && filters.subcategory === 'All'
+                    ? 'bg-white/15 text-white shadow-[inset_0_-3px_0_var(--color-accent-300)]'
+                    : ''
                 }`}
               >
                 {t(content.headerAllDepartments, content.headerAllDepartmentsBn)}
@@ -602,138 +557,59 @@ export const Header: React.FC = () => {
             </li>
 
             {/* Division categories — fully API-driven (Admin → Categories) */}
-            {categories.map((cat) => (
-              <li
-                key={cat.id}
-                onMouseEnter={() => setActiveMegaMenu(cat.slug)}
-                onMouseLeave={() => setActiveMegaMenu(null)}
-              >
-                <button
-                  onClick={() => handleSelectCategory(cat.slug, 'All')}
-                  className={`px-3.5 py-3 hover:text-[#D8232A] transition-colors flex items-center gap-1 cursor-pointer ${
-                  filters.category === cat.slug ? 'text-[#D8232A] border-b-2 border-[#D8232A]' : ''
-                }`}
-              >
-                {cat.name} <ChevronDown className="w-3.5 h-3.5 opacity-60" />
-              </button>
-
-              {/* Mega Dropdown — subcategories + sibling divisions from the API */}
-              <AnimatePresence>
-                {activeMegaMenu === cat.slug && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 5 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: 5 }}
-                    className="absolute left-0 right-0 top-full bg-white rounded-2xl shadow-xl border border-neutral-100 p-6 grid grid-cols-3 gap-6 z-50"
+            {categories.map((cat) => {
+              const subs = subcategoriesFor(cat.slug).slice(0, 8);
+              const active = filters.category === cat.slug;
+              return (
+                <li
+                  key={cat.id}
+                  className="relative"
+                  onMouseEnter={() => setActiveMegaMenu(cat.slug)}
+                  onMouseLeave={() => setActiveMegaMenu(null)}
+                >
+                  <button
+                    onClick={() => handleSelectCategory(cat.slug, 'All')}
+                    className={`px-2.5 xl:px-3.5 py-2 transition-colors flex items-center gap-1 cursor-pointer hover:bg-white/10 hover:text-white ${
+                      active || activeMegaMenu === cat.slug ? 'bg-white/15 text-white' : ''
+                    } ${active ? 'shadow-[inset_0_-3px_0_var(--color-accent-300)]' : ''}`}
                   >
-                    <div>
-                      <h4 className="text-xs font-bold text-neutral-400 uppercase tracking-wider mb-3">
-                        {cat.name} {t(content.headerCategoriesSuffix, content.headerCategoriesSuffixBn)}
-                      </h4>
-                      <ul className="space-y-2 text-sm text-neutral-700 font-medium">
-                        {subcategoriesFor(cat.slug)
-                          .slice(0, 6)
-                          .map((sub) => (
-                            <li key={sub.id}>
-                              <button
-                                onClick={() => handleSelectCategory(cat.slug, sub.name)}
-                                className="hover:text-[#D8232A] transition-colors"
-                              >
-                                {sub.name}
-                              </button>
-                            </li>
-                          ))}
-                      </ul>
-                    </div>
+                    {cat.name}
+                    {subs.length > 0 && <ChevronDown className="w-3.5 h-3.5 opacity-70" />}
+                  </button>
 
-                    <div>
-                      <h4 className="text-xs font-bold text-neutral-400 uppercase tracking-wider mb-3">
-                        {t(content.headerOtherDivisions, content.headerOtherDivisionsBn)}
-                      </h4>
-                      <ul className="space-y-2 text-sm text-neutral-700 font-medium">
-                        {categories
-                          .filter((c) => c.slug !== cat.slug)
-                          .slice(0, 4)
-                          .map((other) => (
-                            <li key={other.id}>
-                              <button onClick={() => handleSelectCategory(other.slug, 'All')} className="hover:text-[#D8232A]">
-                                {other.name}
-                              </button>
-                            </li>
-                          ))}
-                      </ul>
-                    </div>
-
-                    <div className="bg-neutral-50 p-4 rounded-xl flex flex-col justify-between">
-                      <div>
-                        <span
-                          className="text-[10px] font-extrabold uppercase tracking-widest text-white px-2 py-0.5 rounded"
-                          style={{ backgroundColor: cat.accentColor }}
-                        >
-                          {cat.badge || cat.name}
-                        </span>
-                        <h5 className="font-bold text-neutral-900 text-sm mt-2">{cat.name}</h5>
-                        <p className="text-xs text-neutral-500 mt-1">{cat.tagline}</p>
-                      </div>
-                      <button
-                        onClick={() => handleSelectCategory(cat.slug, 'All')}
-                        className="text-xs font-bold text-[#D8232A] flex items-center gap-1 mt-3"
+                  {/* Simple dropdown: just the subcategories */}
+                  <AnimatePresence>
+                    {activeMegaMenu === cat.slug && subs.length > 0 && (
+                      <motion.div
+                        initial={{ opacity: 0, y: 4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: 4 }}
+                        transition={{ duration: 0.15 }}
+                        className="absolute left-0 top-full min-w-52 bg-white rounded-xl shadow-lg border border-neutral-100 py-2 z-50"
                       >
-                        {t(content.headerShopPrefix, content.headerShopPrefixBn)} {cat.name} <ArrowRight className="w-3 h-3" />
-                      </button>
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </li>
-            ))}
-
-            {/* Brands Dropdown */}
-            <li
-              onMouseEnter={() => setActiveMegaMenu('brands')}
-              onMouseLeave={() => setActiveMegaMenu(null)}
-            >
-              <button
-                className="px-3.5 py-3 hover:text-[#D8232A] transition-colors flex items-center gap-1 cursor-pointer"
-              >
-                {t(content.headerDivisions, content.headerDivisionsBn)} <ChevronDown className="w-3.5 h-3.5 opacity-60" />
-              </button>
-
-              <AnimatePresence>
-                {activeMegaMenu === 'brands' && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 5 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: 5 }}
-                    className="absolute left-0 right-0 top-full bg-white rounded-2xl shadow-xl border border-neutral-100 p-6 grid grid-cols-2 xl:grid-cols-3 gap-4 z-50"
-                  >
-                    {categories.map((cat) => (
-                      <div
-                        key={cat.id}
-                        onClick={() => handleSelectBrand(cat.brand)}
-                        className="p-3 rounded-xl hover:bg-neutral-50 border border-transparent hover:border-neutral-200 transition-all cursor-pointer flex items-start gap-3"
-                      >
-                        <div
-                          className="w-10 h-10 rounded-lg flex items-center justify-center font-black text-xs text-white shrink-0"
-                          style={{ backgroundColor: cat.accentColor }}
+                        {subs.map((sub) => (
+                          <button
+                            key={sub.id}
+                            onClick={() => handleSelectCategory(cat.slug, sub.name)}
+                            className="block w-full text-left px-4 py-2 text-sm font-medium text-neutral-700 hover:bg-neutral-50 hover:text-brand-500 cursor-pointer"
+                          >
+                            {sub.name}
+                          </button>
+                        ))}
+                        <button
+                          onClick={() => handleSelectCategory(cat.slug, 'All')}
+                          className="mt-1 flex w-full items-center gap-1 border-t border-neutral-100 px-4 pt-2.5 pb-1 text-xs font-bold text-brand-500 cursor-pointer"
                         >
-                          {cat.name.substring(0, 3)}
-                        </div>
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <span className="font-bold text-sm text-neutral-900">{cat.name}</span>
-                            <span className="text-[10px] text-neutral-400 font-semibold">{cat.tagline}</span>
-                          </div>
-                          <p className="text-xs text-neutral-500 mt-0.5 line-clamp-1">{cat.description}</p>
-                        </div>
-                      </div>
-                    ))}
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </li>
+                          {t(content.headerShopPrefix, content.headerShopPrefixBn)} {cat.name} <ArrowRight className="w-3 h-3" />
+                        </button>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </li>
+              );
+            })}
 
-            {/* Sale / Clearance */}
+            {/* Sale */}
             <li className="ml-auto">
               <button
                 onClick={() => {
@@ -746,12 +622,10 @@ export const Header: React.FC = () => {
                     brand: [],
                     searchQuery: '',
                   }));
-                  const catalogEl = document.getElementById('product-catalog-section');
-                  if (catalogEl) catalogEl.scrollIntoView({ behavior: 'smooth' });
+                  navigate('/products');
                 }}
-                className="px-3.5 py-1.5 rounded-full bg-red-50 text-[#D8232A] hover:bg-[#D8232A] hover:text-white text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-1.5 cursor-pointer"
+                className="my-1 rounded-md bg-accent-300 px-3 py-1 text-[13px] xl:px-3.5 xl:text-sm font-bold text-accent-ink shadow-sm hover:bg-accent-400 transition-colors cursor-pointer"
               >
-                <Sparkles className="w-3.5 h-3.5" />
                 {t(content.headerSaleChip, content.headerSaleChipBn)}
               </button>
             </li>

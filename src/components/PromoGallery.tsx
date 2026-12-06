@@ -1,14 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { Sparkles } from 'lucide-react';
 import { dataLoader } from '../lib/dataLoader';
 import { PROMO_GALLERY } from '../data/promos';
 import type { PromoGalleryItem } from '../data/promos';
 import type { ApiGalleryBanner, ApiPromotion } from '../api';
 import { Link } from '../lib/router';
-import { Bi } from './Bi';
+import { SectionHeader } from './SectionHeader';
 import { SectionAction } from './SectionAction';
 import { useLocalized } from './Localized';
-import { useSiteContent } from '../context/SiteContentContext';
 import { SkeletonBlock } from './Skeleton';
 
 /** The gallery holds four tiles: one wide banner, two squares and one
@@ -51,15 +49,13 @@ function fromGalleryBanner(b: ApiGalleryBanner): PromoGalleryItem {
   return tile;
 }
 
-/** One artwork tile — rounded, ringed, slow zoom on hover. */
+/** One artwork tile — plain rounded image. */
 const GalleryTile: React.FC<{ item: PromoGalleryItem; className?: string }> = ({ item, className }) => {
   const clickable = Boolean(item.to || item.href);
 
   const classes = [
-    'group relative block overflow-hidden rounded-2xl bg-neutral-200 ring-1 ring-black/5',
-    clickable
-      ? 'cursor-pointer transition-shadow duration-300 hover:shadow-xl hover:shadow-neutral-900/15 hover:ring-black/10'
-      : 'cursor-default',
+    'group relative block overflow-hidden rounded-[10px] bg-neutral-200',
+    clickable ? 'cursor-pointer' : 'cursor-default',
     className || '',
   ].join(' ');
 
@@ -70,7 +66,7 @@ const GalleryTile: React.FC<{ item: PromoGalleryItem; className?: string }> = ({
       loading="lazy"
       decoding="async"
       className={`absolute inset-0 h-full w-full object-cover object-center ${
-        clickable ? 'transition-transform duration-700 ease-out group-hover:scale-[1.06]' : ''
+        clickable ? 'transition-opacity group-hover:opacity-90' : ''
       }`}
     />
   );
@@ -102,12 +98,10 @@ const GalleryTile: React.FC<{ item: PromoGalleryItem; className?: string }> = ({
  * and failing that the bundled division banners in `PROMO_GALLERY` keep the
  * grid whole — so the section is never half empty.
  *
- * The heading above the grid is the editable homepage copy, so the section
- * reads as a finished merchant block rather than a bare image dump.
+ * It uses the same plain title row as the other home-page sections.
  */
 export const PromoGallery: React.FC = () => {
   const t = useLocalized();
-  const { content } = useSiteContent();
   const [tiles, setTiles] = useState<PromoGalleryItem[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -136,8 +130,8 @@ export const PromoGallery: React.FC = () => {
   // only used if the API really has nothing.
   if (loading) {
     return (
-      <section className="bg-white" aria-hidden="true">
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+      <section aria-hidden="true">
+        <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
           <div className="grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-2">
             <div className="flex flex-col gap-3 sm:gap-4">
               <SkeletonBlock className="aspect-[2048/1365]" />
@@ -195,55 +189,12 @@ export const PromoGallery: React.FC = () => {
   }
 
   return (
-    <section className="relative overflow-hidden bg-white" aria-label={t('Featured collections', 'ফিচার্ড কালেকশন')}>
-      {/* Soft brand wash behind the heading — keeps the block from reading as a
-          bare image dump without competing with the merchant's artwork. */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-gradient-to-b from-[#D8232A]/[0.06] via-[#D8232A]/[0.02] to-transparent"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-[#D8232A]/[0.07] blur-3xl"
-      />
-
-      <div className="relative mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
-        {/* ── Section head: Offers & Collections / One Mart. Many Choices. ── */}
-        <header className="mb-8 flex flex-col gap-6 sm:mb-12 sm:flex-row sm:items-end sm:justify-between">
-          <div className="max-w-2xl">
-            {/* Eyebrow — solid brand pill so it anchors the block */}
-            <span className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#D8232A] to-[#e8464d] px-4 py-2 text-[10px] font-black uppercase tracking-[0.2em] text-white shadow-lg shadow-[#D8232A]/25">
-              <Sparkles className="h-3.5 w-3.5" />
-              <Bi en={content.promoTagline} bn={content.promoTaglineBn} />
-            </span>
-
-            <h2 className="mt-4 text-[1.9rem] font-black leading-[1.12] tracking-tight text-neutral-900 sm:text-4xl lg:text-[2.7rem]">
-              <Bi en={content.promoTitle} bn={content.promoTitleBn} />
-              {/* hand-drawn squiggle — matches the other section headings */}
-              <svg
-                viewBox="0 0 220 12"
-                fill="none"
-                aria-hidden="true"
-                className="mt-2 h-2.5 w-40 text-[#D8232A]/70 sm:w-56"
-              >
-                <path
-                  d="M3 9C30 3 55 3 82 7s55 4 82-2 40-3 53 1"
-                  stroke="currentColor"
-                  strokeWidth="3"
-                  strokeLinecap="round"
-                />
-              </svg>
-            </h2>
-
-            <p className="mt-3.5 text-sm leading-relaxed text-neutral-600 sm:text-base">
-              <Bi en={content.promoSubtitle} bn={content.promoSubtitleBn} />
-            </p>
-          </div>
-
-          <SectionAction to="/products" className="self-start sm:self-auto">
-            {t(content.promoCta, content.promoCtaBn)}
-          </SectionAction>
-        </header>
+    <section aria-label={t('Featured collections', 'ফিচার্ড কালেকশন')}>
+      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+        <SectionHeader
+          title={t('Collections', 'কালেকশন')}
+          action={<SectionAction to="/products">{t('View all items', 'সব দেখুন')}</SectionAction>}
+        />
 
         {grid}
       </div>

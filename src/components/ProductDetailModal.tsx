@@ -113,7 +113,7 @@ export const ProductDetailModal: React.FC = () => {
             />
             </PressZoom>
             {product.discountPercent && (
-              <span className="absolute top-3 left-3 bg-[#D8232A] text-white text-xs font-black px-2.5 py-1 rounded uppercase shadow-sm">
+              <span className="absolute top-3 left-3 bg-accent-300 text-accent-ink text-xs font-black px-2.5 py-1 rounded uppercase shadow-sm">
                 {product.discountPercent}% OFF
               </span>
             )}
@@ -130,7 +130,7 @@ export const ProductDetailModal: React.FC = () => {
                 ariaLabel={`View product image ${idx + 1}`}
                 className={`w-14 h-14 rounded-xl overflow-hidden border-2 transition-all shrink-0 cursor-pointer ${
                   activeImageIndex === idx
-                    ? 'border-[#D8232A] shadow-md scale-105'
+                    ? 'border-[#1E9A6C] shadow-md scale-105'
                     : 'border-neutral-200 opacity-70 hover:opacity-100'
                 }`}
               >
@@ -188,7 +188,7 @@ export const ProductDetailModal: React.FC = () => {
                 </span>
               )}
               {product.discountPercent && (
-                <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">
+                <span className="text-xs font-bold text-accent-ink bg-accent-300 px-2 py-0.5 rounded">
                   Save {formatPrice(product.originalPrice! - product.price, currency)}
                 </span>
               )}
@@ -211,7 +211,7 @@ export const ProductDetailModal: React.FC = () => {
                     }}
                     className={`flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs font-semibold transition-all cursor-pointer ${
                       selectedColor.name === c.name
-                        ? 'border-[#D8232A] bg-red-50/50 text-neutral-900 shadow-xs'
+                        ? 'border-[#1E9A6C] bg-brand-50 text-neutral-900 shadow-xs'
                         : 'border-neutral-200 text-neutral-600 hover:border-neutral-300'
                     }`}
                   >
@@ -230,7 +230,7 @@ export const ProductDetailModal: React.FC = () => {
                 </span>
                 <button
                   onClick={() => setIsSizeGuideOpen(true)}
-                  className="text-xs font-bold text-[#D8232A] hover:underline flex items-center gap-1 cursor-pointer"
+                  className="text-xs font-bold text-[#1E9A6C] hover:underline flex items-center gap-1 cursor-pointer"
                 >
                   <SlidersHorizontal className="w-3 h-3" /> Size Guide & Fit Calculator
                 </button>
@@ -291,7 +291,7 @@ export const ProductDetailModal: React.FC = () => {
             <div className="flex items-center gap-2">
               <button
                 onClick={handleAddToCart}
-                className="flex-1 py-3.5 px-4 bg-[#D8232A] hover:bg-[#b51c22] text-white font-extrabold text-sm rounded-xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
+                className="flex-1 py-3.5 px-4 bg-[#1E9A6C] hover:bg-[#17835B] text-white font-extrabold text-sm rounded-xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
                 <ShoppingBag className="w-4 h-4" />
                 <span><Bi en="Add to Shopping Bag" bn="ব্যাগে যোগ করুন" /></span>
@@ -301,12 +301,12 @@ export const ProductDetailModal: React.FC = () => {
                 onClick={() => toggleWishlist(product)}
                 className={`p-3.5 rounded-xl border transition-all cursor-pointer ${
                   isFav
-                    ? 'bg-red-50 border-red-200 text-[#D8232A]'
-                    : 'bg-white border-neutral-200 text-neutral-600 hover:text-[#D8232A]'
+                    ? 'bg-brand-50 border-brand-200 text-[#1E9A6C]'
+                    : 'bg-white border-neutral-200 text-neutral-600 hover:text-[#1E9A6C]'
                 }`}
                 title="Wishlist"
               >
-                <Heart className={`w-5 h-5 ${isFav ? 'fill-[#D8232A]' : ''}`} />
+                <Heart className={`w-5 h-5 ${isFav ? 'fill-[#1E9A6C]' : ''}`} />
               </button>
             </div>
 
@@ -319,7 +319,7 @@ export const ProductDetailModal: React.FC = () => {
 
             <button
               onClick={handleViewFullPage}
-              className="w-full text-center text-xs font-bold text-neutral-500 hover:text-[#D8232A] pt-1 flex items-center justify-center gap-1 cursor-pointer"
+              className="w-full text-center text-xs font-bold text-neutral-500 hover:text-[#1E9A6C] pt-1 flex items-center justify-center gap-1 cursor-pointer"
             >
               <span>View Full Specs, Reviews & Care Tips</span>
               <ChevronRight className="w-3.5 h-3.5" />

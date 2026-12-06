@@ -40,11 +40,6 @@ export const PressZoom: React.FC<PressZoomProps> = ({
   const [scaled, setScaled] = useState(false);
   const startY = useRef<number | null>(null);
 
-  // If zoom is disabled, skip all pointer logic
-  if (disableZoom) {
-    return <div className={`${className}`}>{children}</div>;
-  }
-
   const handlePointerDown = useCallback(
     (e: React.PointerEvent<HTMLDivElement>) => {
       if (mode === "toggle") setScaled((s) => !s);
@@ -89,6 +84,12 @@ export const PressZoom: React.FC<PressZoomProps> = ({
       setScaled(false);
     }
   }, []);
+
+  // If zoom is disabled, skip all pointer logic. This early return sits after
+  // every hook so the hook order never changes between renders.
+  if (disableZoom) {
+    return <div className={`${className}`}>{children}</div>;
+  }
 
   return (
     <div

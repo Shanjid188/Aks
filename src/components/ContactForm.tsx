@@ -13,7 +13,7 @@ import { useLocalized } from './Localized';
  * the API is the authority: its error message is what the shopper finally sees.
  */
 const inputClass =
-  'w-full px-3.5 py-2.5 text-sm border border-neutral-300 rounded-xl outline-none focus:border-[#D8232A] transition-colors bg-white';
+  'w-full px-3.5 py-2.5 text-sm border border-neutral-300 rounded-xl outline-none focus:border-[#1E9A6C] transition-colors bg-white';
 
 export const ContactForm: React.FC<{ pageSlug: string }> = ({ pageSlug }) => {
   const { addToast } = useStore();
@@ -147,7 +147,7 @@ export const ContactForm: React.FC<{ pageSlug: string }> = ({ pageSlug }) => {
         <button
           type="submit"
           disabled={status === 'sending'}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#D8232A] text-white text-sm font-bold hover:bg-[#B91C1C] transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#1E9A6C] text-white text-sm font-bold hover:bg-[#17835B] transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
         >
           {status === 'sending' ? t('Sending…', 'পাঠানো হচ্ছে…') : t('Send message', 'বার্তা পাঠান')}
         </button>

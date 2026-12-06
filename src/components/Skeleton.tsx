@@ -49,7 +49,7 @@ export const HeroSkeleton: React.FC = () => (
  * this keeps the page height stable for the moment a section chunk arrives.
  */
 export const SectionSkeleton: React.FC<{ count?: number }> = ({ count = 4 }) => (
-  <section aria-hidden="true" className="bg-white py-14 sm:py-20">
+  <section aria-hidden="true" className="py-6 sm:py-8">
     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
       <div className="mb-8 flex items-end justify-between gap-4">
         <div className="w-full max-w-md space-y-3">

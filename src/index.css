@@ -2,20 +2,34 @@
 
 /* ══════════════════════════════════════════════════════════════════════════════
    AKS Mart — Unified Color System (Tailwind v4 @theme)
-   Modern, premium, trustworthy Bangladeshi e-commerce palette
+   Greenish logo combination: fresh green + green-slate, with logo-orange tags
    ══════════════════════════════════════════════════════════════════════════════ */
 @theme {
-  /* ── Brand scale (AKS Red family) ─────────────────────────────────────── */
-  --color-brand-50:  #FEF2F2;
-  --color-brand-100: #FEE2E2;
-  --color-brand-200: #FECACA;
-  --color-brand-300: #FCA5A5;
-  --color-brand-400: #F87171;
-  --color-brand-500: #D8232A;   /* ← Primary brand */
-  --color-brand-600: #B91C1C;   /* ← Primary hover */
-  --color-brand-700: #991B1B;   /* ← Primary active */
-  --color-brand-800: #7F1D1D;   /* ← Dark brand */
-  --color-brand-900: #450A0A;   /* ← Darkest brand */
+  /* ── Page width ─────────────────────────────────────────────────────────
+     Every storefront section uses max-w-7xl (cart/checkout: max-w-6xl).
+     1336px / 1208px caps; from lg up the gutter also clears the floating
+     cart rail (see the @media rule below the @theme block). */
+  --container-7xl: 83.5rem;
+  --container-6xl: 75.5rem;
+
+  /* ── Brand scale (AKS green family) ────────────────────────────────────── */
+  --color-brand-50:  #F0FAF5;
+  --color-brand-100: #E2F4EC;   /* ← Tint (category bar, image wells) */
+  --color-brand-200: #BDE6D3;
+  --color-brand-300: #84D0AE;
+  --color-brand-400: #44B488;
+  --color-brand-500: #1E9A6C;   /* ← Primary brand */
+  --color-brand-600: #17835B;   /* ← Primary hover */
+  --color-brand-700: #136C4B;   /* ← Primary active */
+  --color-brand-800: #2A3C38;   /* ← Dark brand (green slate) */
+  --color-brand-900: #21312E;   /* ← Darkest brand (header strip, footer) */
+
+  /* ── Accent scale (Logo orange: labels, tags, counts) ───────────────── */
+  --color-accent-100: #FEF0DC;
+  --color-accent-300: #F7A43A;  /* ← Accent fill */
+  --color-accent-400: #EE9420;  /* ← Accent hover */
+  --color-accent-ink: #1B2A27;  /* ← Text on accent */
+  --color-accent-700: #8A4E0A;  /* ← Text on light orange tags */
 
   /* ── Neutral scale ────────────────────────────────────────────────────── */
   --color-neutral-50:  #FAFAFA;  /* Page background */
@@ -74,13 +88,25 @@
   --color-sidebar-text-muted: #9CA3AF;
 }
 
+/* From lg up the floating cart (FloatingCart, 66px, fixed to the right edge)
+   is visible. Keep at least 3.5rem of gutter on each side, plus the container's
+   own padding, so no product card or section ever slides under it. */
+@media (min-width: 1024px) {
+  :root {
+    --container-7xl: min(83.5rem, calc(100vw - 7rem));
+    --container-6xl: min(75.5rem, calc(100vw - 7rem));
+  }
+}
+
 /* ══════════════════════════════════════════════════════════════════════════════
    CSS Custom Properties (for runtime access)
    ══════════════════════════════════════════════════════════════════════════════ */
 :root {
-  --color-brand: #D8232A;
-  --color-brand-hover: #B91C1C;
-  --color-bg: #FAFAFA;
+  --color-brand: #1E9A6C;
+  --color-brand-hover: #17835B;
+  --color-accent: #F7A43A;
+  --color-accent-ink: #1B2A27;
+  --color-bg: #FFFFFF;
   --color-surface: #FFFFFF;
   --color-surface-hover: #F5F5F5;
   --color-text: #171717;
@@ -88,7 +114,7 @@
   --color-text-muted: #737373;
   --color-border: #E5E5E5;
   --color-border-hover: #D4D4D4;
-  --color-dark-bg: #1A1A1A;
+  --color-dark-bg: #21312E;
   --color-success: #16A34A;
   --color-warning: #F59E0B;
   --color-error: #DC2626;
@@ -150,7 +176,7 @@ textarea,
 }
 
 ::selection {
-  background: #d8232a;
+  background: #1E9A6C;
   color: #ffffff;
 }
 

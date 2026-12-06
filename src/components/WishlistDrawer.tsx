@@ -49,7 +49,7 @@ export const WishlistDrawer: React.FC = () => {
         {/* Header */}
         <div className="p-4 sm:p-5 border-b border-neutral-200 flex items-center justify-between bg-neutral-50">
           <div className="flex items-center gap-2">
-            <Heart className="w-5 h-5 text-[#D8232A]" />
+            <Heart className="w-5 h-5 text-[#1E9A6C]" />
             <h2 className="font-black text-base text-neutral-900 tracking-tight">
               <Bi en="My Wishlist" bn="আমার পছন্দের তালিকা" /> ({wishlist.length})
             </h2>
@@ -119,14 +119,14 @@ export const WishlistDrawer: React.FC = () => {
                       <h3 className="text-sm font-bold text-neutral-900 leading-snug line-clamp-1">
                         {p.name}
                       </h3>
-                      <p className="text-sm font-black text-[#D8232A] mt-1">
+                      <p className="text-sm font-black text-[#1E9A6C] mt-1">
                         {formatPrice(p.price, currency)}
                       </p>
 
                       <div className="flex items-center gap-2 mt-2">
                         <button
                           onClick={() => handleMoveToBag(p)}
-                          className="flex items-center gap-1.5 py-1.5 px-3 bg-neutral-900 hover:bg-[#D8232A] text-white text-[11px] font-bold rounded-lg transition-colors cursor-pointer"
+                          className="flex items-center gap-1.5 py-1.5 px-3 bg-neutral-900 hover:bg-[#1E9A6C] text-white text-[11px] font-bold rounded-lg transition-colors cursor-pointer"
                         >
                           <ShoppingBag className="w-3.5 h-3.5" />
                           <Bi en="Add to Bag" bn="ব্যাগে যোগ করুন" />

@@ -1,7 +1,7 @@
 import React from 'react';
 import { useStore } from '../context/StoreContext';
 import { useSiteContent } from '../context/SiteContentContext';
-import { HomeProductCard } from './HomeProductCard';
+import { ProductRail } from './ProductRail';
 import { SectionHeader } from './SectionHeader';
 import { SectionAction } from './SectionAction';
 import { useLocalized } from './Localized';
@@ -16,12 +16,12 @@ export const NewArrivals: React.FC = () => {
   const newArrivals = products
     .filter((p) => p.isNewArrival)
     .sort((a, b) => (b.id || '').localeCompare(a.id || ''))
-    .slice(0, 4);
+    .slice(0, 12);
 
   // Placeholder cards while the catalog loads — no bundled products flash.
   if (catalogLoading) {
     return (
-      <section className="bg-neutral-50 py-14 sm:py-20">
+      <section className="py-6 sm:py-8">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <ProductRailSkeleton count={4} />
         </div>
@@ -45,25 +45,21 @@ export const NewArrivals: React.FC = () => {
   };
 
   return (
-    <section className="py-14 sm:py-20 bg-neutral-50">
+    <section className="py-6 sm:py-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <SectionHeader
           eyebrow={t(content.newArrivalsEyebrow, content.newArrivalsEyebrowBn)}
           accentDotClass="bg-emerald-600"
-          title={t(content.newArrivalsTitle, content.newArrivalsTitleBn)}
+          title={t('New Arrivals', 'নতুন পণ্য')}
           subtitle={t(content.newArrivalsSubtitle, content.newArrivalsSubtitleBn)}
           action={
             <SectionAction onClick={handleViewAll}>
-              {t(content.newArrivalsAction, content.newArrivalsActionBn)}
+              {t('View all items', 'সব দেখুন')}
             </SectionAction>
           }
         />
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
-          {newArrivals.map((product) => (
-            <HomeProductCard key={product.id} product={product} />
-          ))}
-        </div>
+        <ProductRail products={newArrivals} />
       </div>
     </section>
   );

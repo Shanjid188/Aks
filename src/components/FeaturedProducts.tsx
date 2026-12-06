@@ -1,7 +1,7 @@
 import React from 'react';
 import { useStore } from '../context/StoreContext';
 import { useSiteContent } from '../context/SiteContentContext';
-import { HomeProductCard } from './HomeProductCard';
+import { ProductRail } from './ProductRail';
 import { SectionHeader } from './SectionHeader';
 import { SectionAction } from './SectionAction';
 import { useLocalized } from './Localized';
@@ -19,13 +19,13 @@ export const FeaturedProducts: React.FC = () => {
   const featuredProducts = products
     .filter((p) => p.isFeatured || (p.featuredOrder ?? 0) > 0)
     .sort((a, b) => (a.featuredOrder ?? 99) - (b.featuredOrder ?? 99))
-    .slice(0, 8);
+    .slice(0, 12);
 
   // Placeholder cards while the catalog loads — the bundled products must never
   // flash before the merchant's own catalogue arrives.
   if (catalogLoading) {
     return (
-      <section className="bg-neutral-50 py-14 sm:py-20">
+      <section className="py-6 sm:py-8">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <ProductRailSkeleton count={4} />
         </div>
@@ -49,24 +49,20 @@ export const FeaturedProducts: React.FC = () => {
   };
 
   return (
-    <section className="py-14 sm:py-20 bg-neutral-50">
+    <section className="py-6 sm:py-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <SectionHeader
           eyebrow={t(content.featuredEyebrow, content.featuredEyebrowBn)}
-          title={t(content.featuredTitle, content.featuredTitleBn)}
+          title={t('Featured Products', 'বিশেষ পণ্য')}
           subtitle={t(content.featuredSubtitle, content.featuredSubtitleBn)}
           action={
             <SectionAction onClick={handleViewAll}>
-              {t(content.featuredAction, content.featuredActionBn)}
+              {t('View all items', 'সব দেখুন')}
             </SectionAction>
           }
         />
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
-          {featuredProducts.map((product) => (
-            <HomeProductCard key={product.id} product={product} />
-          ))}
-        </div>
+        <ProductRail products={featuredProducts} />
       </div>
     </section>
   );

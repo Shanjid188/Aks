@@ -3,15 +3,10 @@ import { Product, ProductColor } from '../types';
 import { useStore } from '../context/StoreContext';
 import { formatPrice } from '../utils/format';
 import { isOutOfStock } from '../utils/stock';
-import { Heart, Eye, ShoppingBag, Star, Check, Sparkles } from 'lucide-react';
+import { Heart, ShoppingBag, ShoppingCart, Star, Sparkles } from 'lucide-react';
 import { navigate } from '../lib/router';
 import { flyToCart } from '../lib/flyToCart';
 import { useLocalized } from './Localized';
-
-interface ProductCardProps {
-  product: Product;
-  layout?: 'grid' | 'list';
-}
 
 interface ProductCardProps {
   product: Product;
@@ -69,14 +64,14 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, layout = 'gri
         className="group bg-white rounded-2xl border border-neutral-200 hover:border-neutral-300 hover:shadow-md transition-all p-4 flex flex-col sm:flex-row gap-5 cursor-pointer relative"
       >
         {/* Image Container */}
-        <div className="relative w-full sm:w-56 h-56 bg-neutral-100 rounded-xl overflow-hidden shrink-0">
+        <div className="relative w-full sm:w-56 h-56 bg-white rounded-xl overflow-hidden shrink-0">
           <img
             src={displayImage}
             alt={product.name}
             referrerPolicy="no-referrer"
             loading="lazy"
             decoding="async"
-            className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300"
+            className="w-full h-full object-cover object-center"
           />
 
           {/* Badges */}
@@ -87,12 +82,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, layout = 'gri
               </span>
             )}
             {product.discountPercent && (
-              <span className="bg-[#D8232A] text-white text-[10px] font-black px-2 py-0.5 rounded uppercase">
+              <span className="bg-accent-300 text-accent-ink text-[11px] font-black px-2 py-0.5 rounded uppercase">
                 {product.discountPercent}% OFF
               </span>
             )}
             {product.isBestSeller && (
-              <span className="bg-amber-500 text-white text-[10px] font-extrabold px-2 py-0.5 rounded uppercase">
+              <span className="bg-neutral-800 text-white text-[10px] font-extrabold px-2 py-0.5 rounded uppercase">
                 Best Seller
               </span>
             )}
@@ -113,7 +108,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, layout = 'gri
               </div>
             </div>
 
-            <h3 className="text-base sm:text-lg font-bold text-neutral-900 mt-1 group-hover:text-[#D8232A] transition-colors">
+            <h3 className="text-base sm:text-lg font-bold text-neutral-900 mt-1 group-hover:text-[#1E9A6C] transition-colors">
               {product.name}
             </h3>
 
@@ -123,7 +118,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, layout = 'gri
 
             {product.cushionTech && (
               <div className="mt-2.5 inline-flex items-center gap-1 px-2 py-0.5 rounded bg-neutral-100 text-[11px] font-medium text-neutral-700">
-                <Sparkles className="w-3 h-3 text-[#D8232A]" />
+                <Sparkles className="w-3 h-3 text-[#1E9A6C]" />
                 <span>{product.cushionTech}</span>
               </div>
             )}
@@ -151,12 +146,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, layout = 'gri
                 }}
                 className={`p-2 rounded-lg border transition-colors ${
                   isFav
-                    ? 'bg-red-50 border-red-200 text-[#D8232A]'
-                    : 'bg-white border-neutral-200 text-neutral-500 hover:text-[#D8232A]'
+                    ? 'bg-brand-50 border-brand-200 text-[#1E9A6C]'
+                    : 'bg-white border-neutral-200 text-neutral-500 hover:text-[#1E9A6C]'
                 }`}
                 title="Save to Wishlist"
               >
-                <Heart className={`w-4 h-4 ${isFav ? 'fill-[#D8232A]' : ''}`} />
+                <Heart className={`w-4 h-4 ${isFav ? 'fill-[#1E9A6C]' : ''}`} />
               </button>
 
               <button
@@ -165,7 +160,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, layout = 'gri
                   e.stopPropagation();
                   openQuickView(product);
                 }}
-                className="px-3.5 py-2 bg-neutral-900 hover:bg-[#D8232A] text-white rounded-lg text-xs font-bold transition-colors flex items-center gap-1.5"
+                className="px-3.5 py-2 bg-neutral-900 hover:bg-[#1E9A6C] text-white rounded-lg text-xs font-bold transition-colors flex items-center gap-1.5"
               >
                 <ShoppingBag className="w-3.5 h-3.5" />
                 <span>Select Size</span>
@@ -177,169 +172,74 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, layout = 'gri
     );
   }
 
-  // Grid Layout
+  // Grid layout: bordered card with corner tags on the image, name, price
+  // and an outlined full-width "Add To Cart" button.
+  const tag = outOfStock
+    ? t('Sold Out', 'স্টক শেষ')
+    : product.isBestSeller
+      ? t('Best Selling', 'বেস্ট সেলিং')
+      : product.isNewArrival
+        ? t('New Arrival', 'নতুন')
+        : null;
+
   return (
     <div
       onClick={handleCardClick}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
-      className="group bg-white rounded-2xl border border-neutral-200/90 hover:border-neutral-300 hover:shadow-xl transition-all duration-300 flex flex-col overflow-hidden cursor-pointer relative"
+      className="group relative flex h-full cursor-pointer flex-col rounded-[4px] border border-neutral-300 bg-white p-2 sm:p-2.5"
     >
-      {/* Product Image Area */}
-      <div className="relative aspect-4/3 sm:aspect-square bg-neutral-100 overflow-hidden">
+      <div className="relative aspect-square overflow-hidden bg-white">
         <img
           src={displayImage}
           alt={product.name}
           referrerPolicy="no-referrer"
           loading="lazy"
           decoding="async"
-          className="w-full h-full object-cover object-center group-hover:scale-104 transition-transform duration-500"
+          className="h-full w-full object-cover object-center"
         />
 
-        {/* Badges */}
-        <div className="absolute top-2.5 left-2.5 flex flex-col gap-1 z-10">
-          {outOfStock && (
-            <span className="bg-neutral-900 text-white text-[10px] font-black px-2 py-0.5 rounded-sm uppercase shadow-xs">
-              Out of stock
-            </span>
-          )}
-          {product.discountPercent && (
-            <span className="bg-[#D8232A] text-white text-[10px] font-black px-2 py-0.5 rounded-sm uppercase shadow-xs">
-              {product.discountPercent}% OFF
-            </span>
-          )}
-          {product.isBestSeller && (
-            <span className="bg-amber-500 text-white text-[10px] font-black px-2 py-0.5 rounded-sm uppercase shadow-xs">
-              Bestseller
-            </span>
-          )}
-          {product.isNewArrival && (
-            <span className="bg-emerald-600 text-white text-[10px] font-black px-2 py-0.5 rounded-sm uppercase shadow-xs">
-              New
-            </span>
-          )}
-        </div>
-
-        {/* Floating Quick Action Buttons.
-            The circles stay 32px so the card visuals are unchanged; the
-            ::after pseudo-element extends the tappable area to 44px without
-            affecting layout. Quick View was hover-only, which on touch
-            devices left an invisible (yet still clickable) button, so it
-            now stays visible below the `sm` breakpoint. */}
-        <div className="absolute top-2.5 right-2.5 flex flex-col gap-1.5 z-10">
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              toggleWishlist(product);
-            }}
-            aria-label={`Save ${product.name} to wishlist`}
-            aria-pressed={isFav}
-            className={`relative w-8 h-8 rounded-full shadow-md flex items-center justify-center transition-all after:absolute after:-inset-1.5 after:content-[''] ${
-              isFav
-                ? 'bg-[#D8232A] text-white'
-                : 'bg-white/90 backdrop-blur-md text-neutral-700 hover:text-[#D8232A] hover:bg-white'
+        {tag && (
+          <span
+            className={`absolute left-1.5 top-1.5 shadow-sm rounded-[3px] px-1.5 py-0.5 text-[11px] font-bold sm:text-[11px] ${
+              outOfStock ? 'bg-neutral-700 text-white' : 'bg-accent-300 text-accent-ink'
             }`}
-            title="Save to Wishlist"
           >
-            <Heart className={`w-4 h-4 ${isFav ? 'fill-white' : ''}`} />
-          </button>
+            {tag}
+          </span>
+        )}
 
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              openQuickView(product);
-            }}
-            aria-label={`Quick view ${product.name}`}
-            className="relative w-8 h-8 rounded-full bg-white/90 backdrop-blur-md text-neutral-700 hover:text-neutral-900 hover:bg-white shadow-md flex items-center justify-center transition-all opacity-100 sm:opacity-0 sm:group-hover:opacity-100 after:absolute after:-inset-1.5 after:content-['']"
-            title="Quick View"
-          >
-            <Eye className="w-4 h-4" />
-          </button>
+        {!outOfStock && product.discountPercent ? (
+          <span className="absolute right-1.5 top-1.5 shadow-sm rounded-[3px] bg-accent-300 px-1.5 py-0.5 text-[11px] font-bold text-accent-ink sm:text-[11px]">
+            {t('Save', 'সেভ')} {product.discountPercent}%
+          </span>
+        ) : null}
+      </div>
+
+      <div className="flex flex-1 flex-col">
+        <h3 className="mt-2.5 line-clamp-2 text-sm leading-5 text-neutral-800 sm:text-base sm:leading-5">
+          {product.name}
+        </h3>
+
+        <div className="mt-1.5 flex flex-wrap items-baseline gap-x-3">
+          <span className="text-sm font-bold text-brand-500 sm:text-base">{formatPrice(product.price, currency)}</span>
+          {product.originalPrice && (
+            <span className="text-xs text-neutral-400 line-through sm:text-sm">
+              {formatPrice(product.originalPrice, currency)}
+            </span>
+          )}
         </div>
 
-        {/* Hover "Add to Bag" — replaces the old quick-add size overlay: one
-            tap adds the default in-stock size and the product image flies into
-            the bag on the right edge. Always visible on phones (no hover
-            there); hover-revealed on sm+ so the card art stays clean. */}
-        <div className="absolute bottom-2 left-2 right-2 z-20">
+        <div className="mt-auto pt-3">
           <button
             type="button"
             onClick={handleAddToBag}
             disabled={outOfStock}
-            className="w-full py-2.5 px-3 bg-neutral-900/90 hover:bg-[#D8232A] text-white backdrop-blur-md rounded-xl text-xs font-bold transition-all shadow-md flex items-center justify-center gap-1.5 cursor-pointer opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:translate-y-2 sm:group-hover:translate-y-0 disabled:cursor-not-allowed disabled:bg-neutral-500/90"
+            className="flex w-full items-center justify-center gap-1.5 rounded-[4px] border border-brand-500 bg-white py-2 text-xs font-medium text-brand-500 transition-colors hover:bg-brand-500 hover:text-white disabled:cursor-not-allowed disabled:border-neutral-300 disabled:text-neutral-400 disabled:hover:bg-white sm:text-sm"
           >
-            <ShoppingBag className="w-3.5 h-3.5" />
-            <span>{outOfStock ? 'Out of stock' : t('Add to Bag', 'ব্যাগে যোগ করুন')}</span>
+            <ShoppingCart className="h-4 w-4" />
+            <span>{outOfStock ? t('Sold Out', 'স্টক শেষ') : t('Add To Cart', 'কার্টে যোগ করুন')}</span>
           </button>
-        </div>
-      </div>
-
-      {/* Product Details */}
-      <div className="p-4 flex-1 flex flex-col justify-between">
-        <div>
-          {/* Brand & Swatches */}
-          <div className="flex items-center justify-between gap-2 mb-1.5">
-            <span className="text-[11px] font-extrabold uppercase tracking-wider text-neutral-400">
-              {product.brand}
-            </span>
-
-            {/* Color swatches */}
-            {product.colors.length > 1 && (
-              <div className="flex items-center gap-1">
-                {product.colors.map((c) => (
-                  <button
-                    key={c.name}
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setSelectedColor(c);
-                    }}
-                    title={c.name}
-                    className={`w-3.5 h-3.5 rounded-full border transition-all ${
-                      selectedColor.name === c.name
-                        ? 'ring-2 ring-[#D8232A] scale-110'
-                        : 'border-neutral-300 hover:scale-105'
-                    }`}
-                    style={{ backgroundColor: c.hex }}
-                  />
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Name */}
-          <h3 className="text-sm font-bold text-neutral-900 group-hover:text-[#D8232A] transition-colors line-clamp-1 leading-snug">
-            {product.name}
-          </h3>
-
-          {/* Rating */}
-          <div className="flex items-center gap-1.5 mt-1.5 text-xs text-neutral-500">
-            <div className="flex items-center text-amber-500">
-              <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-            </div>
-            <span className="font-bold text-neutral-800">{product.rating}</span>
-            <span className="text-neutral-400 text-[11px]">({product.reviewsCount})</span>
-          </div>
-        </div>
-
-        {/* Price Row */}
-        <div className="mt-3 pt-3 border-t border-neutral-100 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
-          <div className="flex items-baseline gap-2 shrink-0">
-            <span className="text-base font-black text-neutral-900">
-              {formatPrice(product.price, currency)}
-            </span>
-            {product.originalPrice && (
-              <span className="text-xs text-neutral-400 line-through">
-                {formatPrice(product.originalPrice, currency)}
-              </span>
-            )}
-          </div>
-
-          <span className="text-[11px] text-neutral-400 font-medium capitalize truncate min-w-0">
-            {product.subcategory}
-          </span>
         </div>
       </div>
     </div>

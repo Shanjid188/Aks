@@ -209,7 +209,7 @@ export const ProductGrid: React.FC = () => {
                 onClick={() => setIsMobileFilterOpen(true)}
                 className="lg:hidden flex items-center gap-2 px-3.5 py-2 bg-white border border-neutral-300 rounded-xl text-xs font-bold text-neutral-800 shadow-xs cursor-pointer"
               >
-                <SlidersHorizontal className="w-4 h-4 text-[#D8232A]" />
+                <SlidersHorizontal className="w-4 h-4 text-[#1E9A6C]" />
                 <span>{t(content.listingFilters, content.listingFiltersBn)} {activeFilterCount > 0 && `(${activeFilterCount})`}</span>
               </button>
 
@@ -224,7 +224,7 @@ export const ProductGrid: React.FC = () => {
                     }))
                   }
                   aria-label={t(content.listingSortAria, content.listingSortAriaBn)}
-                  className="appearance-none bg-white border border-neutral-300 hover:border-neutral-400 text-xs font-bold text-neutral-800 pl-3.5 pr-8 py-2 rounded-xl outline-none focus:ring-2 focus:ring-[#D8232A]/20 cursor-pointer shadow-xs"
+                  className="appearance-none bg-white border border-neutral-300 hover:border-neutral-400 text-xs font-bold text-neutral-800 pl-3.5 pr-8 py-2 rounded-xl outline-none focus:ring-2 focus:ring-[#1E9A6C]/20 cursor-pointer shadow-xs"
                 >
                   <option value="featured">{t(content.listingSortFeatured, content.listingSortFeaturedBn)}</option>
                   <option value="bestseller">{t(content.listingSortBestSellers, content.listingSortBestSellersBn)}</option>
@@ -362,7 +362,7 @@ export const ProductGrid: React.FC = () => {
 
               <button
                 onClick={resetFilters}
-                className="text-xs text-[#D8232A] font-bold hover:underline ml-2 flex items-center gap-1 cursor-pointer"
+                className="text-xs text-[#1E9A6C] font-bold hover:underline ml-2 flex items-center gap-1 cursor-pointer"
               >
                 <RotateCcw className="w-3 h-3" /> <Bi en={content.listingClearAll} bn={content.listingClearAllBn} />
               </button>
@@ -377,12 +377,12 @@ export const ProductGrid: React.FC = () => {
             <div className="bg-white p-5 rounded-2xl border border-neutral-200 shadow-xs space-y-6">
               <div className="flex items-center justify-between border-b border-neutral-100 pb-3">
                 <span className="font-extrabold text-sm text-neutral-900 uppercase tracking-wider flex items-center gap-1.5">
-                  <SlidersHorizontal className="w-4 h-4 text-[#D8232A]" /> <Bi en={content.listingRefine} bn={content.listingRefineBn} />
+                  <SlidersHorizontal className="w-4 h-4 text-[#1E9A6C]" /> <Bi en={content.listingRefine} bn={content.listingRefineBn} />
                 </span>
                 {activeFilterCount > 0 && (
                   <button
                     onClick={resetFilters}
-                    className="text-xs text-[#D8232A] font-semibold hover:underline cursor-pointer"
+                    className="text-xs text-[#1E9A6C] font-semibold hover:underline cursor-pointer"
                   >
                     <Bi en={content.listingReset} bn={content.listingResetBn} />
                   </button>
@@ -410,7 +410,7 @@ export const ProductGrid: React.FC = () => {
                       }
                       className={`w-full text-left px-3 py-2 rounded-xl text-xs font-bold transition-all flex items-center justify-between cursor-pointer ${
                         filters.category === dept.id
-                          ? 'bg-[#D8232A] text-white'
+                          ? 'bg-[#1E9A6C] text-white'
                           : 'text-neutral-700 hover:bg-neutral-100'
                       }`}
                     >
@@ -440,7 +440,7 @@ export const ProductGrid: React.FC = () => {
                             type="checkbox"
                             checked={isChecked}
                             onChange={() => toggleBrand(brand.brand)}
-                            className="rounded border-neutral-300 text-[#D8232A] focus:ring-[#D8232A]"
+                            className="rounded border-neutral-300 text-[#1E9A6C] focus:ring-[#1E9A6C]"
                           />
                           <span>{brand.name}</span>
                         </div>
@@ -486,7 +486,7 @@ export const ProductGrid: React.FC = () => {
                     onChange={(e) =>
                       setFilters((prev) => ({ ...prev, onSaleOnly: e.target.checked }))
                     }
-                    className="rounded border-neutral-300 text-[#D8232A] focus:ring-[#D8232A]"
+                    className="rounded border-neutral-300 text-[#1E9A6C] focus:ring-[#1E9A6C]"
                   />
                   <span className="text-red-600"><Bi en={content.listingDeals} bn={content.listingDealsBn} /></span>
                 </label>
@@ -516,7 +516,7 @@ export const ProductGrid: React.FC = () => {
               </div>
             ) : (
               <div className="bg-white rounded-2xl border border-neutral-200 p-12 text-center">
-                <div className="w-16 h-16 bg-red-50 text-[#D8232A] rounded-full flex items-center justify-center mx-auto mb-4">
+                <div className="w-16 h-16 bg-brand-50 text-[#1E9A6C] rounded-full flex items-center justify-center mx-auto mb-4">
                   <SlidersHorizontal className="w-8 h-8" />
                 </div>
                 <h3 className="text-lg font-bold text-neutral-900">{t(content.listingNoMatchTitle, content.listingNoMatchTitleBn)}</h3>
@@ -525,7 +525,7 @@ export const ProductGrid: React.FC = () => {
                 </p>
                 <button
                   onClick={resetFilters}
-                  className="mt-5 px-5 py-2.5 bg-[#D8232A] hover:bg-[#b51c22] text-white text-xs font-bold rounded-full transition-colors cursor-pointer"
+                  className="mt-5 px-5 py-2.5 bg-[#1E9A6C] hover:bg-[#17835B] text-white text-xs font-bold rounded-full transition-colors cursor-pointer"
                 >
                   <Bi en={content.listingClearAll} bn={content.listingClearAllBn} />
                 </button>
@@ -622,7 +622,7 @@ export const ProductGrid: React.FC = () => {
                 </button>
                 <button
                   onClick={() => setIsMobileFilterOpen(false)}
-                  className="flex-1 py-2.5 bg-[#D8232A] text-white text-xs font-bold rounded-xl cursor-pointer"
+                  className="flex-1 py-2.5 bg-[#1E9A6C] text-white text-xs font-bold rounded-xl cursor-pointer"
                 >
                   <Bi
                     en={fillTokens(content.listingApply, { count: String(sortedProducts.length) })}
